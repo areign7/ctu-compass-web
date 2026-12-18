@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+  <style>
+    /* Map Carousel Styles */
+    .map-carousel-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    
+    .map-carousel {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--paper-dim);
+      border: 1px solid var(--line);
+    }
+    
+    .map-slides {
+      display: flex;
+      height: 100%;
+      transition: transform 0.5s ease-in-out;
+    }
+    
+    .map-slide {
+      min-width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    
+    .map-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 20px;
+    }
+    
+    .map-slide-label {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(36, 21, 18, 0.85);
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(122, 31, 43, 0.9);
+      color: #fff;
+      border: 2px solid var(--gold);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+    
+    .carousel-btn:hover {
+      background: var(--maroon);
+      transform: translateY(-50%) scale(1.1);
+    }
+    
+    .carousel-prev {
+      left: 15px;
+    }
+    
+    .carousel-next {
+      right: 15px;
+    }
+    
+    .carousel-dots {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+      background: rgba(36, 21, 18, 0.6);
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+    
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .carousel-dot.active {
+      background: var(--gold);
+      transform: scale(1.3);
+    }
+    
+    @media (max-width: 768px) {
+      .map-carousel {
+        height: 350px;
+      }
+      
+      .carousel-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .map-carousel {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    window.CTU_BASE_URL = '<?= baseUrl ?>';
+    window.CTU_PAGE = '<?= page ?>';
+  </script>
+
+  <?!= include('Nav'); ?>
+
+  <div class="page-header">
+    <div class="bearing on-paper">Campus Map</div>
+    <h1>Find your way around CTU Main Campus</h1>
+    <p>Browse through campus maps and building locations.</p>
+  </div>
+
+  <main class="container">
+    <section class="section" style="padding-top:20px;">
+      
+      <!-- Image Carousel -->
+      <div class="map-carousel-wrapper">
+        <div class="map-carousel" id="mapCarousel">
+          <div class="map-slides" id="mapSlides"></div>
+          
+          <button class="carousel-btn carousel-prev" onclick="changeSlide(-1)">‹</button>
+          <button class="carousel-btn carousel-next" onclick="changeSlide(1)">›</button>
+          
+          <div class="carousel-dots" id="carouselDots"></div>
+        </div>
+      </div>
+
+      <div class="map-legend">
+        <span>Admin Building</span>
+        <span>Engineering Building</span>
+        <span>Education Building</span>
+        <span>Library</span>
+        <span>Clinic</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Browse offices by building instead</h2>
+      </div>
+      <div class="card-grid" id="buildingsGrid">
+        <p class="state-message"><span class="spinner"></span>Loading buildings...</p>
+      </div>
+    </section>
+  </main>
+
+  <?!= include('Footer'); ?>
+  <?!= include('JavaScript'); ?>
+  
+  <script>
+    // Campus map images from GitHub
+    var mapImages = [
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/campus-map.jpg', label: 'Campus Map Overview' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/cn-bldg.jpg', label: 'CN Building' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/educ-left.jpg', label: 'Education Building (Left)' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/educ-right.jpg', label: 'Education Building (Right)' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/engineering-bldg.jpg', label: 'Engineering Building' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/ict-bldg.jpg', label: 'ICT Building' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/mix-e%20bldg.jpg', label: 'MIX-E Building' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/sts-bldg.jpg', label: 'STS Building' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/tech-left.jpg', label: 'Technology Building (Left)' },
+      { url: 'https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/tech-right.jpg', label: 'Technology Building (Right)' }
+    ];
+
+    var currentSlide = 0;
+
+    function initCarousel() {
+      var slidesContainer = document.getElementById('mapSlides');
+      var dotsContainer = document.getElementById('carouselDots');
+      
+      slidesContainer.innerHTML = mapImages.map(function(img, index) {
+        return '<div class="map-slide">' +
+          '<img src="' + img.url + '" alt="' + img.label + '" loading="lazy">' +
+          '<div class="map-slide-label">' + img.label + '</div>' +
+          '</div>';
+      }).join('');
+      
+      dotsContainer.innerHTML = mapImages.map(function(_, index) {
+        return '<div class="carousel-dot' + (index === 0 ? ' active' : '') + '" onclick="goToSlide(' + index + ')"></div>';
+      }).join('');
+    }
+
+    function changeSlide(direction) {
+      currentSlide += direction;
+      if (currentSlide >= mapImages.length) currentSlide = 0;
+      if (currentSlide < 0) currentSlide = mapImages.length - 1;
+      updateCarousel();
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateCarousel();
+    }
+
+    function updateCarousel() {
+      document.getElementById('mapSlides').style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+      document.querySelectorAll('.carousel-dot').forEach(function(dot, i) {
+        dot.classList.toggle('active', i === currentSlide);
+      });
+    }
+
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      initCarousel();
+      
+      // Auto-advance every 5 seconds
+      setInterval(function() {
+        changeSlide(1);
+      }, 5000);
+    });
+
+    // Buildings data
+    document.addEventListener('DOMContentLoaded', function () {
+      CTU.loadDirectoryData(renderBuildings, onDataError);
+    });
+
+    function onDataError() {
+      document.getElementById('buildingsGrid').innerHTML =
+        '<p class="state-message error">Unable to load campus information. Please try again.</p>';
+    }
+
+    function renderBuildings() {
+      var grouped = {};
+      CTU.state.offices.forEach(function (o) {
+        var building = o.building || 'Building TBA';
+        if (!grouped[building]) grouped[building] = [];
+        grouped[building].push(o);
+      });
+
+      var grid = document.getElementById('buildingsGrid');
+      var buildingNames = Object.keys(grouped);
+
+      if (!buildingNames.length) {
+        grid.innerHTML = '<p class="state-message">No office data available yet.</p>';
+        return;
+      }
+
+      grid.innerHTML = buildingNames.map(function (building) {
+        var offices = grouped[building];
+        return '<div class="card">' +
+          '<h3>' + CTU.esc(building) + '</h3>' +
+          '<div class="meta">' +
+            '<span>' + offices.length + (offices.length === 1 ? ' office' : ' offices') + '</span>' +
+          '</div>' +
+          '<div class="related-list" style="margin-top:6px;">' +
+            offices.slice(0, 4).map(function (o) {
+              return '<div class="related-item" onclick="CTU.goTo(\'office-details\', {id:\'' + o.id + '\'})">' +
+                CTU.esc(o.name) + '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  </script>
+
+</body>
+</html>

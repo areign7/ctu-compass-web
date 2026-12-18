@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+
+<body>
+
+<script>
+  window.CTU_BASE_URL = '<?= baseUrl ?>';
+  window.CTU_PAGE = '<?= page ?>';
+  window.CTU_OFFICE_ID = '<?= params.id ?>';
+</script>
+
+<?!= include('Nav'); ?>
+
+
+<!-- =========================================================
+     DETAIL HERO
+========================================================= -->
+
+<div class="detail-hero">
+
+  <div class="container">
+
+    <span
+      class="back-link"
+      onclick="CTU.goTo('offices')"
+    >
+      ← Back to Offices
+    </span>
+
+    <div id="detailHeroContent">
+
+      <div class="bearing">
+        Loading...
+      </div>
+
+      <h1>
+        Loading office...
+      </h1>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =========================================================
+     OFFICE DETAILS
+========================================================= -->
+
+<main
+  class="detail-grid"
+  id="detailGrid"
+>
+
+  <div class="state-message">
+    <span class="spinner"></span>
+    Loading office details...
+  </div>
+
+</main>
+
+
+<?!= include('Footer'); ?>
+<?!= include('JavaScript'); ?>
+
+
+<script>
+
+/* =========================================================
+   LOAD DATA
+========================================================= */
+
+document.addEventListener(
+  'DOMContentLoaded',
+  function () {
+
+    CTU.loadDirectoryData(
+      renderOfficeDetails,
+      onDataError
+    );
+
+  }
+);
+
+
+/* =========================================================
+   AUTO REFRESH
+========================================================= */
+
+setInterval(
+  function () {
+
+    if (CTU.state.loaded) {
+      renderOfficeDetails();
+    }
+
+  },
+  60000
+);
+
+
+/* =========================================================
+   ERROR STATE
+========================================================= */
+
+function onDataError() {
+
+  document.getElementById('detailGrid').innerHTML =
+    '<p class="state-message error">' +
+      'Unable to load office information. ' +
+      'Please try again.' +
+    '</p>';
+
+}
+
+
+/* =========================================================
+   RENDER OFFICE DETAILS
+
+   Hierarchy (per spec section 2): hero (name + status) →
+   Description → Directions → Services → FAQs in the main
+   column; the sidebar holds the ONE location/hours/contact
+   panel. Nothing is repeated between the two columns anymore —
+   Name and Status live only in the hero; Building, Floor, Days
+   Open, Opening/Closing Time, and Contact live only in the
+   sidebar's "Office Information" panel.
+========================================================= */
+
+function renderOfficeDetails() {
+
+  var office =
+    CTU.state.offices.filter(
+      function (o) {
+
+        return String(o.id) ===
+          String(window.CTU_OFFICE_ID);
+
+      }
+    )[0];
+
+
+  /* ---------------------------------------------------------
+     OFFICE NOT FOUND
+  --------------------------------------------------------- */
+
+  if (!office) {
+
+    document.getElementById(
+      'detailHeroContent'
+    ).innerHTML =
+
+      '<div class="bearing">' +
+        'Not found' +
+      '</div>' +
+
+      '<h1>' +
+        'Office not found' +
+      '</h1>';
+
+
+    document.getElementById(
+      'detailGrid'
+    ).innerHTML =
+
+      '<p class="state-message">' +
+
+        'This office may have been removed ' +
+        'or the link is incorrect. ' +
+
+        '<a href="#" ' +
+        'onclick="CTU.goTo(\'offices\'); return false;" ' +
+        'style="text-decoration:underline;">' +
+
+          'Browse all offices →' +
+
+        '</a>' +
+
+      '</p>';
+
+    return;
+
+  }
+
+
+  /* ---------------------------------------------------------
+     STATUS
+  --------------------------------------------------------- */
+
+  var status =
+    CTU.computeStatus(office);
+
+
+  /* =========================================================
+     HERO
+  ========================================================= */
+
+  document.getElementById(
+    'detailHeroContent'
+  ).innerHTML =
+
+    '<div class="bearing">' +
+      'Campus Office' +
+    '</div>' +
+
+    '<h1>' +
+      CTU.esc(office.name) +
+    '</h1>' +
+
+    '<span class="badge ' +
+      status.cls +
+    '">' +
+      CTU.esc(status.label) +
+    '</span>';
+
+
+  /* =========================================================
+     RELATED SERVICES
+  ========================================================= */
+
+  var relatedServices =
+    CTU.state.services.filter(
+      function (service) {
+
+        return String(
+          service.office || ''
+        ).toLowerCase() === String(
+          office.name || ''
+        ).toLowerCase();
+
+      }
+    );
+
+
+  /* =========================================================
+     RELATED FAQS
+  ========================================================= */
+
+  var relatedFAQs =
+    CTU.state.faqs.filter(
+      function (faq) {
+
+        return String(
+          faq.relatedOffice || ''
+        ).toLowerCase() === String(
+          office.name || ''
+        ).toLowerCase();
+
+      }
+    );
+
+
+  /* =========================================================
+     MAIN COLUMN — Description → Directions → Services → FAQs
+     (Name + Status already shown in the hero above; location/
+     hours/contact live only in the sidebar panel below — not
+     repeated here.)
+  ========================================================= */
+
+  var mainColumn = '';
+
+
+  /* ---------------------------------------------------------
+     DESCRIPTION
+  --------------------------------------------------------- */
+
+  mainColumn +=
+
+    '<div class="detail-panel">' +
+
+      '<h3>' +
+        'Description' +
+      '</h3>' +
+
+      '<p>' +
+
+        CTU.esc(
+          office.description ||
+          'No description available.'
+        ) +
+
+      '</p>' +
+
+    '</div>';
+
+
+  /* ---------------------------------------------------------
+     DIRECTIONS
+  --------------------------------------------------------- */
+
+  mainColumn +=
+
+    '<div class="detail-panel">' +
+
+      '<h3>' +
+        'Directions' +
+      '</h3>' +
+
+      '<p>' +
+
+        CTU.esc(
+          office.directions ||
+          'Directions are not available yet.'
+        ) +
+
+      '</p>' +
+
+    '</div>';
+
+
+  /* ---------------------------------------------------------
+     SERVICES
+  --------------------------------------------------------- */
+
+  if (relatedServices.length) {
+
+    mainColumn +=
+
+      '<div class="detail-panel">' +
+
+        '<h3>' +
+          'Services' +
+        '</h3>' +
+
+        '<div class="related-list">' +
+
+          relatedServices.map(
+            function (service) {
+
+              return (
+
+                '<div class="related-item">' +
+
+                  '<strong>' +
+
+                    CTU.esc(
+                      service.name
+                    ) +
+
+                  '</strong>' +
+
+                  '<br>' +
+
+                  '<span class="related-meta">' +
+
+                    'Fee: ' +
+
+                    CTU.esc(
+                      service.fee || 'TBA'
+                    ) +
+
+                  '</span>' +
+
+                '</div>'
+
+              );
+
+            }
+          ).join('') +
+
+        '</div>' +
+
+      '</div>';
+
+  } else {
+
+    mainColumn +=
+
+      '<div class="detail-panel">' +
+
+        '<h3>' +
+          'Services' +
+        '</h3>' +
+
+        '<p>' +
+          'No services listed for this office yet.' +
+        '</p>' +
+
+      '</div>';
+
+  }
+
+
+  /* ---------------------------------------------------------
+     FAQS
+  --------------------------------------------------------- */
+
+  if (relatedFAQs.length) {
+
+    mainColumn +=
+
+      '<div class="detail-panel">' +
+
+        '<h3>' +
+          'Frequently Asked Questions' +
+        '</h3>' +
+
+        '<div class="related-list">' +
+
+          relatedFAQs.map(
+            function (faq) {
+
+              return (
+
+                '<div ' +
+
+                  'class="related-item" ' +
+
+                  'onclick="CTU.goTo(\'faqs\')"' +
+
+                '>' +
+
+                  CTU.esc(
+                    faq.question
+                  ) +
+
+                '</div>'
+
+              );
+
+            }
+          ).join('') +
+
+        '</div>' +
+
+      '</div>';
+
+  } else {
+
+    mainColumn +=
+
+      '<div class="detail-panel">' +
+
+        '<h3>' +
+          'Frequently Asked Questions' +
+        '</h3>' +
+
+        '<p>' +
+          'No FAQs listed for this office yet.' +
+        '</p>' +
+
+      '</div>';
+
+  }
+
+
+  /* =========================================================
+     SIDEBAR — the ONLY place Building/Floor/Days/Hours/Contact
+     are listed. This replaces the old duplicate "Office
+     Information" + "Quick Information" pair with a single panel.
+  ========================================================= */
+
+  var sidebar =
+
+    '<div class="detail-sidebar">' +
+
+      '<div class="detail-panel">' +
+
+        '<h3>' +
+          'Office Information' +
+        '</h3>' +
+
+        '<div class="info-list">' +
+
+          infoRow(
+            'Building',
+            office.building
+          ) +
+
+          infoRow(
+            'Floor',
+            office.floor
+          ) +
+
+          infoRow(
+            'Days Open',
+            office.daysOpen
+          ) +
+
+          infoRow(
+            'Opening Time',
+            office.openingTime
+          ) +
+
+          infoRow(
+            'Closing Time',
+            office.closingTime
+          ) +
+
+          infoRow(
+            'Contact',
+            office.contact
+          ) +
+
+        '</div>' +
+
+      '</div>' +
+
+    '</div>';
+
+
+  /* =========================================================
+     INSERT PAGE
+  ========================================================= */
+
+  document.getElementById(
+    'detailGrid'
+  ).innerHTML =
+
+    '<div class="detail-main">' +
+      mainColumn +
+    '</div>' +
+
+    sidebar;
+
+
+  /* =========================================================
+     DOCUMENT TITLE
+  ========================================================= */
+
+  document.title =
+    office.name +
+    ' — CTU Compass';
+
+}
+
+
+/* =========================================================
+   INFORMATION ROW
+========================================================= */
+
+function infoRow(label, value) {
+
+  return (
+
+    '<div class="info-row">' +
+
+      '<span class="info-label">' +
+
+        CTU.esc(label) +
+
+      '</span>' +
+
+      '<span class="info-value">' +
+
+        CTU.esc(
+          value || 'TBA'
+        ) +
+
+      '</span>' +
+
+    '</div>'
+
+  );
+
+}
+
+</script>
+
+
+</body>
+</html>

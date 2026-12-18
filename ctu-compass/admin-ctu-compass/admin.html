@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+  <base target="_top">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    CTU Compass — Admin
+  </title>
+
+  <?!= include('Styles'); ?>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     LOGIN
+===================================================== -->
+
+<div
+  id="loginScreen"
+  class="login-screen"
+>
+
+  <div class="login-card">
+
+    <div class="login-brand">
+
+      <div class="login-logo">
+
+        <img
+          src="https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/ctu-ssg-logo.png"
+          alt=""
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        >
+
+        <span class="logo-fallback">
+          SSG
+        </span>
+
+      </div>
+
+      <h1>
+        CTU Compass
+      </h1>
+
+      <p>
+        Administration Portal
+      </p>
+
+    </div>
+
+
+    <form
+      id="loginForm"
+      onsubmit="handleLogin(event)"
+    >
+
+      <div class="login-field">
+
+        <label for="loginEmail">
+          Email
+        </label>
+
+        <input
+          id="loginEmail"
+          type="email"
+          autocomplete="username"
+          placeholder="Enter admin email"
+          required
+        >
+
+      </div>
+
+
+      <div class="login-field">
+
+        <label for="loginPassword">
+          Password
+        </label>
+
+        <input
+          id="loginPassword"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter password"
+          required
+        >
+
+      </div>
+
+
+      <div
+        id="loginError"
+        class="login-error"
+      ></div>
+
+
+      <button
+        type="submit"
+        class="btn btn-primary login-button"
+        id="loginButton"
+      >
+        Sign In
+      </button>
+
+    </form>
+
+
+    <div class="login-footer">
+      CTU Compass • SSG Administration
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     ADMIN APP
+===================================================== -->
+
+<div
+  id="adminApp"
+  class="hidden"
+>
+
+
+<!-- =====================================================
+     NAVIGATION
+===================================================== -->
+
+<nav class="admin-nav">
+
+  <div class="admin-nav-inner">
+
+
+    <div class="admin-brand">
+
+      <div class="admin-brand-mark">
+
+        <img
+          src="https://raw.githubusercontent.com/areign7/ctu-compass-assets/main/ctu-ssg-logo.png"
+          alt=""
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        >
+
+        <span class="logo-fallback">
+          SSG
+        </span>
+
+      </div>
+
+
+      <div>
+
+        <strong>
+          CTU Compass
+        </strong>
+
+        <span>
+          SSG Administration
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="admin-user">
+
+      <span
+        id="adminEmail"
+        class="admin-email"
+      ></span>
+
+
+      <button
+        class="logout-btn"
+        onclick="logout()"
+      >
+        Log Out
+      </button>
+
+    </div>
+
+  </div>
+
+</nav>
+
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="admin-container">
+
+
+<header class="admin-header">
+
+  <div class="eyebrow">
+    Administration
+  </div>
+
+  <h1>
+    CTU Compass Dashboard
+  </h1>
+
+  <p>
+    Manage campus offices, organizations,
+    services, and frequently asked questions.
+  </p>
+
+</header>
+
+
+
+<!-- =====================================================
+     SUMMARY
+===================================================== -->
+
+<section class="summary-grid">
+
+
+  <button
+    class="summary-card active"
+    data-tab="Offices"
+    onclick="switchTab('Offices')"
+  >
+
+    <span class="summary-label">
+      Offices
+    </span>
+
+    <span
+      id="officeCount"
+      class="summary-number"
+    >
+      0
+    </span>
+
+  </button>
+
+
+  <button
+    class="summary-card"
+    data-tab="Organizations"
+    onclick="switchTab('Organizations')"
+  >
+
+    <span class="summary-label">
+      Organizations
+    </span>
+
+    <span
+      id="organizationCount"
+      class="summary-number"
+    >
+      0
+    </span>
+
+  </button>
+
+
+  <button
+    class="summary-card"
+    data-tab="Services"
+    onclick="switchTab('Services')"
+  >
+
+    <span class="summary-label">
+      Services
+    </span>
+
+    <span
+      id="serviceCount"
+      class="summary-number"
+    >
+      0
+    </span>
+
+  </button>
+
+
+  <button
+    class="summary-card"
+    data-tab="FAQs"
+    onclick="switchTab('FAQs')"
+  >
+
+    <span class="summary-label">
+      FAQs
+    </span>
+
+    <span
+      id="faqCount"
+      class="summary-number"
+    >
+      0
+    </span>
+
+  </button>
+
+</section>
+
+
+
+<!-- =====================================================
+     TABS
+===================================================== -->
+
+<div class="admin-tabs">
+
+  <button
+    class="admin-tab active"
+    data-tab="Offices"
+    onclick="switchTab('Offices')"
+  >
+    Offices
+  </button>
+
+  <button
+    class="admin-tab"
+    data-tab="Organizations"
+    onclick="switchTab('Organizations')"
+  >
+    Organizations
+  </button>
+
+  <button
+    class="admin-tab"
+    data-tab="Services"
+    onclick="switchTab('Services')"
+  >
+    Services
+  </button>
+
+  <button
+    class="admin-tab"
+    data-tab="FAQs"
+    onclick="switchTab('FAQs')"
+  >
+    FAQs
+  </button>
+
+</div>
+
+
+
+<!-- =====================================================
+     PANEL
+===================================================== -->
+
+<section class="admin-panel">
+
+
+  <div class="panel-header">
+
+    <div>
+
+      <h2 id="panelTitle">
+        Offices
+      </h2>
+
+      <p id="panelDescription">
+        Manage university offices and their
+        operating schedules.
+      </p>
+
+    </div>
+
+
+    <div class="panel-actions">
+
+      <button
+        class="btn btn-secondary"
+        onclick="refreshDashboard()"
+        id="refreshButton"
+      >
+        ↻ Refresh
+      </button>
+
+
+      <button
+        class="btn btn-secondary"
+        onclick="openSettings()"
+      >
+        Settings
+      </button>
+
+
+      <button
+        class="btn btn-primary"
+        onclick="startAddRecord()"
+      >
+        + Add Record
+      </button>
+
+    </div>
+
+  </div>
+
+
+
+<!-- =====================================================
+     SEARCH
+===================================================== -->
+
+<div class="search-section">
+
+  <div class="search-box">
+
+    <span class="search-icon">
+      ⌕
+    </span>
+
+    <input
+      id="searchInput"
+      class="search-input"
+      type="search"
+      placeholder="Search records..."
+      oninput="renderCurrentTable()"
+    >
+
+  </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     STATUS
+===================================================== -->
+
+<div
+  id="statusMessage"
+  class="status"
+></div>
+
+
+
+<!-- =====================================================
+     FORM
+===================================================== -->
+
+<div
+  id="recordForm"
+  class="record-form hidden"
+>
+
+  <h3 id="formTitle">
+    Add Record
+  </h3>
+
+
+  <form
+    id="dataForm"
+    onsubmit="submitRecord(event)"
+  >
+
+    <div
+      id="formGrid"
+      class="form-grid"
+    ></div>
+
+
+    <div class="form-actions">
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        id="saveButton"
+      >
+        Save Record
+      </button>
+
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        onclick="cancelForm()"
+      >
+        Cancel
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+
+
+
+<!-- =====================================================
+     RECORD COUNT
+===================================================== -->
+
+<div
+  id="recordCount"
+  class="record-count"
+>
+  0 records
+</div>
+
+
+
+<!-- =====================================================
+     TABLE
+===================================================== -->
+
+<div
+  id="tableArea"
+  class="table-wrapper"
+>
+
+  <div class="loading">
+    Loading records...
+  </div>
+
+</div>
+
+
+</section>
+
+</main>
+
+</div>
+
+
+
+<!-- =====================================================
+     SETTINGS MODAL
+===================================================== -->
+
+<div
+  id="settingsModal"
+  class="modal-overlay"
+>
+
+  <div class="modal">
+
+    <h3>
+      Admin Settings
+    </h3>
+
+    <p>
+      Change the password used to access
+      the CTU Compass administration portal.
+    </p>
+
+
+    <form
+      onsubmit="changePassword(event)"
+    >
+
+      <div class="settings-fields">
+
+        <div class="login-field">
+
+          <label>
+            Current Password
+          </label>
+
+          <input
+            id="currentPassword"
+            type="password"
+            required
+          >
+
+        </div>
+
+
+        <div class="login-field">
+
+          <label>
+            New Password
+          </label>
+
+          <input
+            id="newPassword"
+            type="password"
+            minlength="6"
+            required
+          >
+
+        </div>
+
+
+        <div class="login-field">
+
+          <label>
+            Confirm New Password
+          </label>
+
+          <input
+            id="confirmPassword"
+            type="password"
+            minlength="6"
+            required
+          >
+
+        </div>
+
+      </div>
+
+
+      <div
+        id="settingsError"
+        class="login-error"
+      ></div>
+
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          onclick="closeSettings()"
+        >
+          Cancel
+        </button>
+
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+        >
+          Change Password
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     DELETE MODAL
+===================================================== -->
+
+<div
+  id="deleteModal"
+  class="modal-overlay"
+>
+
+  <div class="modal">
+
+    <h3>
+      Delete Record?
+    </h3>
+
+    <p>
+      This action cannot be undone.
+      Are you sure you want to delete this record?
+    </p>
+
+
+    <div class="modal-actions">
+
+      <button
+        class="btn btn-secondary"
+        onclick="closeDeleteModal()"
+      >
+        Cancel
+      </button>
+
+
+      <button
+        class="btn btn-danger"
+        onclick="confirmDelete()"
+      >
+        Delete
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     TOAST
+===================================================== -->
+
+<div
+  id="toast"
+  class="toast"
+></div>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+<script>
+
+
+/* =========================================================
+   GLOBAL STATE
+========================================================= */
+
+var dashboardData = {
+  offices: [],
+  organizations: [],
+  services: [],
+  faqs: [],
+  dropdowns: {
+    buildings: [],
+    floors: [],
+    offices: [],
+    colleges: [],
+    categories: [],
+    faqCategories: [],
+     serviceNames: [],   // NEW
+    faqQuestions: []    // NEW
+  }
+};
+
+var currentTab = 'Offices';
+
+var editingRow = null;
+
+var deleteSheet = null;
+
+var deleteRow = null;
+
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+function handleLogin(event) {
+
+  event.preventDefault();
+
+  var email = document.getElementById('loginEmail').value.trim();
+  var password = document.getElementById('loginPassword').value;
+  var button = document.getElementById('loginButton');
+  var error = document.getElementById('loginError');
+
+  error.classList.remove('show');
+  button.disabled = true;
+  button.textContent = 'Signing in...';
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      button.disabled = false;
+      button.textContent = 'Sign In';
+
+      if (!result.success) {
+        error.textContent = result.message;
+        error.classList.add('show');
+        return;
+      }
+
+      sessionStorage.setItem('ctuCompassAdmin', 'authenticated');
+      sessionStorage.setItem('ctuCompassAdminEmail', result.email);
+      showAdminApp(result.email);
+    })
+    .withFailureHandler(function(errorObject) {
+      button.disabled = false;
+      button.textContent = 'Sign In';
+      error.textContent = errorObject.message || 'Unable to log in.';
+      error.classList.add('show');
+    })
+    .adminLogin(email, password);
+}
+
+
+/* =========================================================
+   SHOW ADMIN
+========================================================= */
+
+function showAdminApp(email) {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('adminApp').classList.remove('hidden');
+  document.getElementById('adminEmail').textContent = email || '';
+  refreshDashboard();
+}
+
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+function logout() {
+  sessionStorage.removeItem('ctuCompassAdmin');
+  sessionStorage.removeItem('ctuCompassAdminEmail');
+  location.reload();
+}
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+document.addEventListener('DOMContentLoaded', function() {
+  var authenticated = sessionStorage.getItem('ctuCompassAdmin');
+  var email = sessionStorage.getItem('ctuCompassAdminEmail');
+
+  if (authenticated === 'authenticated') {
+    showAdminApp(email);
+  }
+});
+
+
+
+/* =========================================================
+   REFRESH
+========================================================= */
+
+function refreshDashboard() {
+
+  var button = document.getElementById('refreshButton');
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = '↻ Loading...';
+  }
+
+  document.getElementById('tableArea').innerHTML =
+    '<div class="loading">' +
+    '<span class="loading-spinner"></span>' +
+    'Loading records...' +
+    '</div>';
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+      dashboardData = data || dashboardData;
+      updateCounts();
+      renderCurrentTable();
+
+      if (button) {
+        button.disabled = false;
+        button.textContent = '↻ Refresh';
+      }
+
+      showStatus('Database refreshed.', 'success');
+    })
+    .withFailureHandler(function(errorObject) {
+      if (button) {
+        button.disabled = false;
+        button.textContent = '↻ Refresh';
+      }
+
+      document.getElementById('tableArea').innerHTML =
+        '<div class="empty-state">' +
+        '<h3>Unable to load records</h3>' +
+        '<p>' + escapeHtml(errorObject.message || 'Unknown error.') + '</p>' +
+        '</div>';
+
+      showStatus(errorObject.message || 'Unable to load database.', 'error');
+    })
+    .getAdminDashboardData();
+}
+
+
+
+/* =========================================================
+   COUNTS
+========================================================= */
+
+function updateCounts() {
+  document.getElementById('officeCount').textContent = dashboardData.offices.length;
+  document.getElementById('organizationCount').textContent = dashboardData.organizations.length;
+  document.getElementById('serviceCount').textContent = dashboardData.services.length;
+  document.getElementById('faqCount').textContent = dashboardData.faqs.length;
+}
+
+
+
+/* =========================================================
+   TAB SWITCH
+========================================================= */
+
+function switchTab(sheetName) {
+
+  currentTab = sheetName;
+  editingRow = null;
+
+  document.getElementById('recordForm').classList.add('hidden');
+  document.getElementById('searchInput').value = '';
+
+  document.querySelectorAll('.admin-tab, .summary-card').forEach(function(button) {
+    button.classList.toggle('active', button.dataset.tab === sheetName);
+  });
+
+  var titles = {
+    Offices: ['Offices', 'Manage university offices and their operating schedules.'],
+    Organizations: ['Organizations', 'Manage student organizations and campus groups.'],
+    Services: ['Services', 'Manage student services and requirements.'],
+    FAQs: ['Frequently Asked Questions', 'Manage common student questions and answers.']
+  };
+
+  document.getElementById('panelTitle').textContent = titles[sheetName][0];
+  document.getElementById('panelDescription').textContent = titles[sheetName][1];
+
+  hideBulkActions();
+  renderCurrentTable();
+}
+
+
+
+/* =========================================================
+   RENDER TABLE
+========================================================= */
+
+function renderCurrentTable() {
+
+  var key = currentTab.toLowerCase();
+  var records = dashboardData[key] || [];
+  var search = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  if (search) {
+    records = records.filter(function(record) {
+      return Object.keys(record).some(function(field) {
+        return String(record[field] || '').toLowerCase().indexOf(search) !== -1;
+      });
+    });
+  }
+
+  document.getElementById('recordCount').textContent =
+    records.length + (records.length === 1 ? ' record' : ' records');
+
+  if (!records.length) {
+    document.getElementById('tableArea').innerHTML =
+      '<div class="empty-state">' +
+      '<h3>No records found</h3>' +
+      '<p>There are currently no records to display.</p>' +
+      '</div>';
+    hideBulkActions();
+    return;
+  }
+
+  var fields = getHeadersForCurrentTab().filter(function(field) {
+    return field !== '_row';
+  });
+
+  var html =
+    '<table id="dataTable">' +
+    '<thead><tr>' +
+    '<th class="select-all-header">' +
+    '<input type="checkbox" class="select-all-checkbox" onclick="toggleSelectAll(this)" title="Select All">' +
+    '</th>';
+
+  fields.forEach(function(field) {
+    html += '<th>' + escapeHtml(formatHeader(field)) + '</th>';
+  });
+
+  html += '<th>Actions</th></tr></thead><tbody>';
+
+  records.forEach(function(record) {
+    html +=
+      '<tr data-row="' + record._row + '">' +
+      '<td class="select-row-cell">' +
+      '<input type="checkbox" class="select-row-checkbox" data-row="' + record._row + '" onchange="updateBulkActions()">' +
+      '</td>';
+
+    fields.forEach(function(field) {
+      var value = record[field];
+
+      if (currentTab === 'Offices' && field === 'status') {
+        var statusClass = String(value).toLowerCase() === 'open' ? 'status-open' : 'status-closed';
+        html += '<td><span class="office-status ' + statusClass + '">' + escapeHtml(value) + '</span></td>';
+      } else {
+        html += '<td>' + escapeHtml(value) + '</td>';
+      }
+    });
+
+    html +=
+      '<td class="actions">' +
+      '<button class="small-btn" onclick="editRecord(' + record._row + ')">Edit</button>' +
+      '<button class="small-btn danger" onclick="openDeleteModal(\'' + currentTab + '\',' + record._row + ')">Delete</button>' +
+      '</td></tr>';
+  });
+
+  html += '</tbody></table>';
+
+  document.getElementById('tableArea').innerHTML = html;
+  hideBulkActions();
+  updateBulkActions();
+}
+
+
+/* =========================================================
+   BULK ACTIONS
+========================================================= */
+
+function toggleSelectAll(checkbox) {
+  var checkboxes = document.querySelectorAll('.select-row-checkbox');
+  checkboxes.forEach(function(cb) { cb.checked = checkbox.checked; });
+  updateBulkActions();
+}
+
+function getSelectedRows() {
+  var checked = document.querySelectorAll('.select-row-checkbox:checked');
+  return Array.from(checked).map(function(cb) { return cb.getAttribute('data-row'); });
+}
+
+function createBulkBar() {
+  var existingBar = document.getElementById('bulkActionsBar');
+  if (existingBar) return existingBar;
+
+  var panel = document.querySelector('.admin-panel');
+  var tableArea = document.getElementById('tableArea');
+
+  var bulkBar = document.createElement('div');
+  bulkBar.id = 'bulkActionsBar';
+  bulkBar.className = 'bulk-actions-bar';
+  bulkBar.innerHTML =
+    '<span><span id="selectedCount">0</span> selected</span>' +
+    '<div style="display:flex;gap:8px;">' +
+    '<button class="btn btn-secondary" onclick="clearSelection()">Clear</button>' +
+    '<button class="btn btn-danger" id="bulkDeleteBtn" onclick="bulkDelete()">Delete Selected</button>' +
+    '</div>';
+
+  panel.insertBefore(bulkBar, tableArea);
+  return bulkBar;
+}
+
+function updateBulkActions() {
+  var selectedRows = getSelectedRows();
+
+  if (selectedRows.length === 0) {
+    hideBulkActions();
+    return;
+  }
+
+  var bulkBar = createBulkBar();
+  document.getElementById('selectedCount').textContent = selectedRows.length;
+  bulkBar.classList.add('show');
+}
+
+function hideBulkActions() {
+  var bulkBar = document.getElementById('bulkActionsBar');
+  if (bulkBar) { bulkBar.remove(); }
+}
+
+function clearSelection() {
+  var checkboxes = document.querySelectorAll('.select-row-checkbox');
+  checkboxes.forEach(function(cb) { cb.checked = false; });
+  var selectAll = document.querySelector('.select-all-checkbox');
+  if (selectAll) { selectAll.checked = false; }
+  hideBulkActions();
+}
+
+function bulkDelete() {
+  var selectedRows = getSelectedRows();
+
+  if (selectedRows.length === 0) {
+    showStatus('No records selected.', 'error');
+    return;
+  }
+
+  if (!confirm('Are you sure you want to delete ' + selectedRows.length + ' selected record(s)? This action cannot be undone.')) {
+    return;
+  }
+
+  selectedRows.sort(function(a, b) { return Number(b) - Number(a); });
+
+  var deleteBtn = document.getElementById('bulkDeleteBtn');
+  if (deleteBtn) {
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = 'Deleting...';
+  }
+
+  var deleted = 0;
+  var errors = 0;
+
+  function deleteNext() {
+    if (selectedRows.length === 0) {
+      google.script.run
+        .withSuccessHandler(function() {
+          if (deleteBtn) {
+            deleteBtn.disabled = false;
+            deleteBtn.textContent = 'Delete Selected';
+          }
+          clearSelection();
+
+          if (errors > 0) {
+            showStatus('Deleted ' + deleted + ' record(s). ' + errors + ' failed.', 'error');
+          } else {
+            showStatus(deleted + ' record(s) deleted successfully.', 'success');
+          }
+
+          refreshDashboard();
+        })
+        .withFailureHandler(function(error) {
+          console.error('Failed to renumber IDs:', error);
+          if (deleteBtn) {
+            deleteBtn.disabled = false;
+            deleteBtn.textContent = 'Delete Selected';
+          }
+          clearSelection();
+          showStatus(deleted + ' record(s) deleted.', 'success');
+          refreshDashboard();
+        })
+        .adminRenumberIds(currentTab);
+
+      return;
+    }
+
+    var rowNumber = selectedRows.shift();
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        deleted++;
+        deleteNext();
+      })
+      .withFailureHandler(function(error) {
+        errors++;
+        console.error('Failed to delete row ' + rowNumber + ':', error);
+        deleteNext();
+      })
+      .adminDeleteRecord(currentTab, rowNumber);
+  }
+
+  deleteNext();
+}
+
+
+
+/* =========================================================
+   FORMAT HEADER
+========================================================= */
+
+function formatHeader(header) {
+  return String(header)
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/^./, function(letter) { return letter.toUpperCase(); });
+}
+
+
+
+/* =========================================================
+   ADD RECORD
+========================================================= */
+
+function startAddRecord() {
+  editingRow = null;
+  document.getElementById('formTitle').textContent = 'Add ' + currentTab.slice(0, -1);
+  document.getElementById('recordForm').classList.remove('hidden');
+  buildForm({});
+  document.getElementById('recordForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+
+
+/* =========================================================
+   EDIT RECORD
+========================================================= */
+
+function editRecord(rowNumber) {
+  editingRow = rowNumber;
+
+  var records = dashboardData[currentTab.toLowerCase()] || [];
+  var record = records.find(function(item) {
+    return Number(item._row) === Number(rowNumber);
+  });
+
+  if (!record) {
+    showStatus('Record could not be found.', 'error');
+    return;
+  }
+
+  document.getElementById('formTitle').textContent = 'Edit ' + currentTab.slice(0, -1);
+  document.getElementById('recordForm').classList.remove('hidden');
+  buildForm(record);
+  document.getElementById('recordForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+
+
+/* =========================================================
+   BUILD FORM
+========================================================= */
+
+function buildForm(record) {
+  var headers = getHeadersForCurrentTab();
+  var html = '';
+
+  headers.forEach(function(field) {
+    if (field === 'id') { return; }
+
+    if (currentTab === 'Offices' && field === 'status') {
+  var status = record.status || 'Closed';
+  var statusClass = status.toLowerCase() === 'open'
+    ? 'status-open'
+    : 'status-closed';
+
+  html += '<div class="form-field">' +
+    '<label>Status</label>' +
+    '<div class="office-status ' + statusClass + '">' +
+      escapeHtml(status) +
+    '</div>' +
+    '<small class="field-note">Automatically calculated from days and operating hours.</small>' +
+    '</div>';
+
+  return;
+}
+
+    var value = record[field] || '';
+    var fieldHtml = buildField(field, value);
+    html += fieldHtml;
+  });
+
+  document.getElementById('formGrid').innerHTML = html;
+  applyFormValues(record);
+}
+
+
+
+/* =========================================================
+   GET HEADERS
+========================================================= */
+
+function getHeadersForCurrentTab() {
+  if (currentTab === 'Offices') {
+    return ['id', 'name', 'building', 'floor', 'openingTime', 'closingTime', 'daysOpen', 'status', 'contact', 'description', 'directions', 'map', 'services', 'related', 'faqs'];
+  }
+
+  if (currentTab === 'Organizations') {
+    return ['id', 'name', 'acronym', 'category', 'advocacy', 'contact', 'description', 'history', 'whoCanJoin', 'college', 'facebook', 'logo'];
+  }
+
+  var records = dashboardData[currentTab.toLowerCase()] || [];
+
+  if (records.length) {
+    return Object.keys(records[0]).filter(function(field) { return field !== '_row'; });
+  }
+
+  var defaults = {
+    Services: ['id', 'name', 'type', 'office', 'fee', 'requirements', 'description'],
+    FAQs: ['id', 'question', 'answer', 'category', 'relatedOffice']
+  };
+
+  return defaults[currentTab];
+}
+
+
+/* =========================================================
+   BUILD FIELD
+========================================================= */
+
+function buildField(field, value) {
+
+  var label = formatHeader(field);
+
+  // =========================================================
+  // DAYS OPEN
+  // =========================================================
+
+  if (field === 'daysOpen') {
+
+    var days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday'
+    ];
+
+    return (
+      '<div class="form-field wide">' +
+        '<label>' + escapeHtml(label) + '</label>' +
+        '<div class="days-grid">' +
+
+          days.map(function(day) {
+
+            var checked =
+              String(value || '')
+                .toLowerCase()
+                .indexOf(day.toLowerCase()) !== -1;
+
+            return (
+              '<label class="day-option">' +
+                '<input ' +
+                  'type="checkbox" ' +
+                  'name="daysOpen" ' +
+                  'value="' + escapeHtml(day) + '" ' +
+                  (checked ? 'checked' : '') +
+                '>' +
+                '<span>' + escapeHtml(day.substring(0, 3)) + '</span>' +
+              '</label>'
+            );
+
+          }).join('') +
+
+        '</div>' +
+      '</div>'
+    );
+  }
+
+
+  // =========================================================
+  // OPENING / CLOSING TIME
+  // =========================================================
+
+  if (
+    field === 'openingTime' ||
+    field === 'closingTime'
+  ) {
+
+    return (
+      '<div class="form-field">' +
+        '<label for="field_' + escapeHtml(field) + '">' +
+          escapeHtml(label) +
+        '</label>' +
+
+        '<input ' +
+          'id="field_' + escapeHtml(field) + '" ' +
+          'type="time" ' +
+          'data-field="' + escapeHtml(field) + '" ' +
+          'value="' + escapeHtml(
+            normalizeTimeForInput(value)
+          ) + '" ' +
+        '>' +
+
+      '</div>'
+    );
+  }
+
+
+  // =========================================================
+  // OFFICES TAB
+  // =========================================================
+
+  if (currentTab === 'Offices') {
+
+    if (field === 'building') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.buildings,
+        value
+      );
+
+    }
+
+    if (field === 'floor') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.floors,
+        value
+      );
+
+    }
+
+    // SERVICES MULTI-SELECT
+    if (field === 'services') {
+
+      return buildMultiCheckField(
+        field,
+        label,
+        dashboardData.dropdowns.serviceNames,
+        value
+      );
+
+    }
+
+    if (field === 'related') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.offices,
+        value
+      );
+
+    }
+
+    // FAQS MULTI-SELECT
+    if (field === 'faqs') {
+
+      return buildMultiCheckField(
+        field,
+        label,
+        dashboardData.dropdowns.faqQuestions,
+        value
+      );
+
+    }
+  }
+
+
+  // =========================================================
+  // ORGANIZATIONS TAB
+  // =========================================================
+
+  if (currentTab === 'Organizations') {
+
+    if (field === 'category') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.categories,
+        value
+      );
+
+    }
+
+    if (field === 'college') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.colleges,
+        value
+      );
+
+    }
+  }
+
+
+  // =========================================================
+  // SERVICES TAB
+  // =========================================================
+
+  if (currentTab === 'Services') {
+
+    if (field === 'office') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.offices,
+        value
+      );
+
+    }
+
+    if (field === 'type') {
+
+      var serviceTypes = [
+        'Document Request',
+        'Certification',
+        'Payment',
+        'Enrollment',
+        'Student Services',
+        'Other'
+      ];
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        serviceTypes,
+        value
+      );
+
+    }
+
+    if (field === 'requirements') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.offices,
+        value
+      );
+
+    }
+  }
+
+
+  // =========================================================
+  // FAQS TAB
+  // =========================================================
+
+  if (currentTab === 'FAQs') {
+
+    if (field === 'category') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.faqCategories,
+        value
+      );
+
+    }
+
+    if (field === 'relatedOffice') {
+
+      return buildSelectFieldWithAdd(
+        field,
+        label,
+        dashboardData.dropdowns.offices,
+        value
+      );
+
+    }
+  }
+
+
+  // =========================================================
+  // LONG TEXT FIELDS
+  // =========================================================
+
+  var longFields = [
+    'description',
+    'history',
+    'advocacy',
+    'question',
+    'answer',
+    'directions',
+    'whoCanJoin',
+    'map'
+  ];
+
+  if (longFields.indexOf(field) !== -1) {
+
+    return (
+      '<div class="form-field wide">' +
+        '<label for="field_' + escapeHtml(field) + '">' +
+          escapeHtml(label) +
+        '</label>' +
+
+        '<textarea ' +
+          'id="field_' + escapeHtml(field) + '" ' +
+          'data-field="' + escapeHtml(field) + '" ' +
+          'rows="4">' +
+          escapeHtml(value || '') +
+        '</textarea>' +
+
+      '</div>'
+    );
+  }
+
+
+  // =========================================================
+  // DEFAULT INPUT
+  // =========================================================
+
+  return (
+    '<div class="form-field">' +
+
+      '<label for="field_' + escapeHtml(field) + '">' +
+        escapeHtml(label) +
+      '</label>' +
+
+      '<input ' +
+        'id="field_' + escapeHtml(field) + '" ' +
+        'type="text" ' +
+        'data-field="' + escapeHtml(field) + '" ' +
+        'value="' + escapeHtml(value || '') + '"' +
+      '>' +
+
+    '</div>'
+  );
+}
+
+
+/* =========================================================
+   SELECT FIELD WITH "ADD NEW"
+========================================================= */
+
+function buildSelectFieldWithAdd(field, label, options, value) {
+  options = options || [];
+
+  var html =
+    '<div class="form-field">' +
+    '<label>' + escapeHtml(label) + '</label>' +
+    '<div style="display:flex;gap:8px;">' +
+    '<select id="field_' + field + '" data-field="' + field + '" style="flex:1;" onchange="handleDropdownAddNew(this, \'' + field + '\')">' +
+    '<option value="">Select ' + escapeHtml(label) + '</option>';
+
+  options.forEach(function(option) {
+    html += '<option value="' + escapeHtml(option) + '">' + escapeHtml(option) + '</option>';
+  });
+
+  html += '<option value="__add_new__">+ Add New ' + escapeHtml(label) + '</option>';
+
+  if (value && options.indexOf(String(value)) === -1) {
+    html += '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>';
+  }
+
+  html += '</select></div></div>';
+
+  return html;
+}
+
+
+/* =========================================================
+   HANDLE "ADD NEW" DROPDOWN
+========================================================= */
+
+function handleDropdownAddNew(selectElement, field) {
+
+  if (selectElement.value !== '__add_new__') {
+    return;
+  }
+
+  var label = formatHeader(field);
+
+  var newValue = prompt(
+    'Enter new ' + label.toLowerCase() + ':'
+  );
+
+  if (!newValue || !newValue.trim()) {
+    selectElement.value = '';
+    return;
+  }
+
+  newValue = newValue.trim();
+
+  var sheetName = getSheetNameForField(field);
+
+  if (!sheetName) {
+    showStatus(
+      'Unable to determine where to save this value.',
+      'error'
+    );
+
+    selectElement.value = '';
+    return;
+  }
+
+  /*
+   * Temporarily disable the dropdown while saving.
+   */
+  selectElement.disabled = true;
+
+  google.script.run
+
+    .withSuccessHandler(function(result) {
+
+      selectElement.disabled = false;
+
+      if (!result || !result.success) {
+        showStatus(
+          'Unable to save "' + newValue + '".',
+          'error'
+        );
+
+        selectElement.value = '';
+        return;
+      }
+
+      /*
+       * Update local dropdown immediately.
+       */
+      updateLocalDropdown(field, newValue);
+
+      /*
+       * Rebuild the dropdown so the new option appears.
+       */
+      rebuildDropdown(
+        selectElement,
+        field,
+        newValue
+      );
+
+      showStatus(
+        result.message || '"' + newValue + '" saved successfully.',
+        'success'
+      );
+
+    })
+
+    .withFailureHandler(function(errorObject) {
+
+      selectElement.disabled = false;
+
+      selectElement.value = '';
+
+      showStatus(
+        errorObject && errorObject.message
+          ? errorObject.message
+          : 'Unable to save the new value.',
+        'error'
+      );
+
+    })
+
+    .adminAddDropdownValue(
+      sheetName,
+      field,
+      newValue
+    );
+}
+
+function getSheetNameForField(field) {
+
+  var fieldSheetMap = {
+
+    // Offices
+    building: 'Offices',
+    floor: 'Offices',
+    office: 'Offices',
+    relatedOffice: 'Offices',
+    related: 'Offices',
+    requirements: 'Offices',
+
+    // Organizations
+    college: 'Organizations',
+
+    // Categories
+    category: currentTab === 'FAQs'
+      ? 'FAQs'
+      : 'Organizations',
+
+    // Services
+    services: 'Services',
+    service: 'Services',
+    serviceName: 'Services',
+
+    // FAQs
+    faqs: 'FAQs',
+    faq: 'FAQs',
+    faqQuestion: 'FAQs'
+
+  };
+
+  return fieldSheetMap[field] || null;
+}
+
+
+/* =========================================================
+   UPDATE LOCAL DROPDOWN DATA
+========================================================= */
+
+function updateLocalDropdown(field, newValue) {
+  var dropdownKey = getDropdownKey(field);
+  
+  if (!dropdownKey) return;
+  
+  // Make sure the dropdown array exists
+  if (!dashboardData.dropdowns[dropdownKey]) {
+    dashboardData.dropdowns[dropdownKey] = [];
+  }
+  
+  if (dashboardData.dropdowns[dropdownKey].indexOf(newValue) === -1) {
+    dashboardData.dropdowns[dropdownKey].push(newValue);
+    dashboardData.dropdowns[dropdownKey].sort();
+  }
+  
+  // If adding a category, also update faqCategories and vice versa
+  if (dropdownKey === 'categories' && dashboardData.dropdowns.faqCategories) {
+    if (dashboardData.dropdowns.faqCategories.indexOf(newValue) === -1) {
+      dashboardData.dropdowns.faqCategories.push(newValue);
+      dashboardData.dropdowns.faqCategories.sort();
+    }
+  }
+  
+  if (dropdownKey === 'faqCategories' && dashboardData.dropdowns.categories) {
+    if (dashboardData.dropdowns.categories.indexOf(newValue) === -1) {
+      dashboardData.dropdowns.categories.push(newValue);
+      dashboardData.dropdowns.categories.sort();
+    }
+  }
+}
+
+/* =========================================================
+MULTI-CHECK FIELD
+========================================================= */
+
+function buildMultiCheckField(
+  field,
+  label,
+  options,
+  existingValue
+) {
+
+  var selected = String(existingValue || '')
+    .split(',')
+    .map(function (v) {
+      return v.trim();
+    })
+    .filter(Boolean);
+
+
+  var optionsHtml = (options || [])
+    .map(function (opt) {
+
+      var checked =
+        selected.indexOf(String(opt)) !== -1;
+
+      return (
+        '<label class="multi-check-option">' +
+
+          '<input ' +
+            'type="checkbox" ' +
+            'name="' + escapeHtml(field) + '" ' +
+            'value="' + escapeHtml(opt) + '" ' +
+            (checked ? 'checked' : '') +
+          '>' +
+
+          '<span>' +
+            escapeHtml(opt) +
+          '</span>' +
+
+        '</label>'
+      );
+
+    })
+    .join('');
+
+
+  return (
+    '<div class="form-field wide">' +
+
+      '<label>' +
+        escapeHtml(label) +
+      '</label>' +
+
+      '<div ' +
+        'class="multi-check-grid" ' +
+        'id="multiGrid_' + escapeHtml(field) + '"' +
+      '>' +
+
+        optionsHtml +
+
+      '</div>' +
+
+      '<button ' +
+        'type="button" ' +
+        'class="add-multi-option" ' +
+        'onclick="addNewMultiOption(\'' +
+          escapeHtml(field) +
+        '\')"' +
+      '>' +
+
+        '+ Add ' +
+        escapeHtml(label) +
+
+      '</button>' +
+
+    '</div>'
+  );
+}
+
+/* =========================================================
+ADD NEW SERVICE / FAQ OPTION
+========================================================= */
+
+function addNewMultiOption(field) {
+
+  var config = {
+
+    services: {
+      label: 'service',
+      sheet: 'Services',
+      column: 'name',
+      dropdownKey: 'serviceNames'
+    },
+
+    faqs: {
+      label: 'FAQ question',
+      sheet: 'FAQs',
+      column: 'question',
+      dropdownKey: 'faqQuestions'
+    }
+
+  };
+
+
+  var settings = config[field];
+
+  if (!settings) {
+
+    showStatus(
+      'Unable to determine where to save this option.',
+      'error'
+    );
+
+    return;
+  }
+
+
+  var newValue = prompt(
+    'Enter new ' + settings.label + ':'
+  );
+
+
+  if (
+    newValue === null ||
+    !String(newValue).trim()
+  ) {
+    return;
+  }
+
+
+  newValue = String(newValue).trim();
+
+
+  /*
+   * Save to the ACTUAL source sheet.
+   *
+   * Services → Services.name
+   * FAQs     → FAQs.question
+   */
+
+  google.script.run
+
+    .withSuccessHandler(function(result) {
+
+      if (
+        !result ||
+        !result.success
+      ) {
+
+        showStatus(
+          'Unable to save "' +
+          newValue +
+          '".',
+          'error'
+        );
+
+        return;
+      }
+
+
+      /*
+       * Add to local dropdown data.
+       */
+
+      if (
+        !dashboardData.dropdowns[
+          settings.dropdownKey
+        ]
+      ) {
+
+        dashboardData.dropdowns[
+          settings.dropdownKey
+        ] = [];
+
+      }
+
+
+      var localOptions =
+        dashboardData.dropdowns[
+          settings.dropdownKey
+        ];
+
+
+      if (
+        localOptions.indexOf(newValue) === -1
+      ) {
+
+        localOptions.push(newValue);
+        localOptions.sort();
+
+      }
+
+
+      /*
+       * Add the checkbox immediately.
+       */
+
+      var grid =
+        document.getElementById(
+          'multiGrid_' + field
+        );
+
+
+      if (!grid) {
+        return;
+      }
+
+
+      /*
+       * Don't create a duplicate checkbox.
+       */
+
+      var existing =
+        grid.querySelector(
+          'input[name="' +
+          field +
+          '"][value="' +
+          CSS.escape(newValue) +
+          '"]'
+        );
+
+
+      if (!existing) {
+
+        var wrapper =
+          document.createElement('label');
+
+        wrapper.className =
+          'multi-check-option';
+
+
+        var checkbox =
+          document.createElement('input');
+
+        checkbox.type = 'checkbox';
+        checkbox.name = field;
+        checkbox.value = newValue;
+        checkbox.checked = true;
+
+
+        var text =
+          document.createElement('span');
+
+        text.textContent = newValue;
+
+
+        wrapper.appendChild(checkbox);
+        wrapper.appendChild(text);
+
+        grid.appendChild(wrapper);
+
+      }
+
+
+      showStatus(
+        result.message ||
+        '"' + newValue +
+        '" saved successfully.',
+        'success'
+      );
+
+    })
+
+
+    .withFailureHandler(function(errorObject) {
+
+      showStatus(
+        errorObject &&
+        errorObject.message
+          ? errorObject.message
+          : 'Unable to save "' +
+            newValue +
+            '".',
+        'error'
+      );
+
+    })
+
+
+    .adminAddDropdownValue(
+      settings.sheet,
+      settings.column,
+      newValue
+    );
+}
+
+
+/* =========================================================
+   GET DROPDOWN KEY
+========================================================= */
+
+function getDropdownKey(field) {
+
+  var mapping = {
+
+    // Offices
+    building: 'buildings',
+    floor: 'floors',
+    office: 'offices',
+    relatedOffice: 'offices',
+    related: 'offices',
+    requirements: 'offices',
+
+    // Organizations
+    college: 'colleges',
+
+    // Categories
+    category: currentTab === 'FAQs'
+      ? 'faqCategories'
+      : 'categories',
+
+    // Services
+    services: 'serviceNames',
+    service: 'serviceNames',
+    serviceName: 'serviceNames',
+
+    // FAQs
+    faqs: 'faqQuestions',
+    faq: 'faqQuestions',
+    faqQuestion: 'faqQuestions',
+
+    // Hardcoded Services type
+    type: null
+
+  };
+
+  return mapping[field] !== undefined
+    ? mapping[field]
+    : null;
+}
+
+
+/* =========================================================
+   REBUILD DROPDOWN
+========================================================= */
+
+function rebuildDropdown(selectElement, field, selectedValue) {
+
+  var dropdownKey = getDropdownKey(field);
+  var options = [];
+
+  if (field === 'type') {
+
+    options = [
+      'Document Request',
+      'Certification',
+      'Payment',
+      'Enrollment',
+      'Student Services',
+      'Other'
+    ];
+
+  } else if (
+    dropdownKey &&
+    dashboardData.dropdowns &&
+    dashboardData.dropdowns[dropdownKey]
+  ) {
+
+    options = dashboardData.dropdowns[dropdownKey];
+
+  }
+
+  var label = formatHeader(field);
+
+  var html =
+    '<option value="">Select ' +
+    escapeHtml(label) +
+    '</option>';
+
+  options.forEach(function(opt) {
+
+    html +=
+      '<option value="' +
+      escapeHtml(opt) +
+      '">' +
+      escapeHtml(opt) +
+      '</option>';
+
+  });
+
+  html +=
+    '<option value="__add_new__">' +
+    '+ Add New ' +
+    escapeHtml(label) +
+    '</option>';
+
+  selectElement.innerHTML = html;
+
+  if (
+    selectedValue &&
+    options.indexOf(String(selectedValue)) === -1
+  ) {
+
+    var customOption = document.createElement('option');
+
+    customOption.value = selectedValue;
+    customOption.textContent = selectedValue;
+
+    selectElement.insertBefore(
+      customOption,
+      selectElement.querySelector(
+        'option[value="__add_new__"]'
+      )
+    );
+  }
+
+  selectElement.value = selectedValue || '';
+}
+
+
+/* =========================================================
+   SELECT FIELD (ORIGINAL - KEPT FOR COMPATIBILITY)
+========================================================= */
+
+function buildSelectField(field, label, options, value) {
+  return buildSelectFieldWithAdd(field, label, options, value);
+}
+
+
+/* =========================================================
+   APPLY FORM VALUES
+========================================================= */
+
+function applyFormValues(record) {
+
+  Object.keys(record || {}).forEach(function(field) {
+
+    if (
+      field === '_row' ||
+      field === 'id' ||
+      field === 'status'
+    ) {
+      return;
+    }
+
+    var element =
+      document.getElementById('field_' + field);
+
+    if (!element) {
+      return;
+    }
+
+    var value = record[field];
+
+    if (
+      value === null ||
+      value === undefined
+    ) {
+      value = '';
+    }
+
+    value = String(value);
+
+    /*
+     * TIME FIELDS
+     */
+    if (
+      field === 'openingTime' ||
+      field === 'closingTime'
+    ) {
+
+      value = normalizeTimeForInput(value);
+
+    }
+
+    /*
+     * Regular input/select
+     */
+    if (element.type !== 'checkbox') {
+      element.value = value;
+    }
+
+  });
+
+
+  /*
+   * DAYS OPEN
+   */
+  var daysValue =
+    String(record.daysOpen || '').toLowerCase();
+
+  var selectedDays = daysValue
+    .split(',')
+    .map(function(day) {
+      return day.trim();
+    })
+    .filter(Boolean);
+
+
+  document
+    .querySelectorAll('input[name="daysOpen"]')
+    .forEach(function(checkbox) {
+
+      checkbox.checked =
+        selectedDays.indexOf(
+          checkbox.value.toLowerCase()
+        ) !== -1;
+
+    });
+}
+
+function normalizeTimeForInput(timeStr) {
+
+  if (
+    timeStr === null ||
+    timeStr === undefined
+  ) {
+    return '';
+  }
+
+  var text =
+    String(timeStr)
+      .trim()
+      .toLowerCase();
+
+  if (!text) {
+    return '';
+  }
+
+
+  /*
+   * 12-hour format
+   *
+   * 8:00 AM
+   * 08:00 AM
+   * 8:00AM
+   */
+  var ampm =
+    text.match(
+      /^(\d{1,2}):(\d{2})\s*(am|pm)$/
+    );
+
+  if (ampm) {
+
+    var hour = parseInt(
+      ampm[1],
+      10
+    );
+
+    var minute = ampm[2];
+
+    var period = ampm[3];
+
+    if (
+      period === 'pm' &&
+      hour !== 12
+    ) {
+      hour += 12;
+    }
+
+    if (
+      period === 'am' &&
+      hour === 12
+    ) {
+      hour = 0;
+    }
+
+    return (
+      String(hour).padStart(2, '0') +
+      ':' +
+      minute
+    );
+  }
+
+
+  /*
+   * HH:MM:SS
+   *
+   * 08:00:00
+   */
+  var withSeconds =
+    text.match(
+      /^(\d{1,2}):(\d{2}):(\d{2})$/
+    );
+
+  if (withSeconds) {
+
+    return (
+      String(
+        parseInt(withSeconds[1], 10)
+      ).padStart(2, '0') +
+      ':' +
+      withSeconds[2]
+    );
+
+  }
+
+
+  /*
+   * HH:MM
+   *
+   * 08:00
+   * 8:00
+   */
+  var normal =
+    text.match(
+      /^(\d{1,2}):(\d{2})$/
+    );
+
+  if (normal) {
+
+    return (
+      String(
+        parseInt(normal[1], 10)
+      ).padStart(2, '0') +
+      ':' +
+      normal[2]
+    );
+
+  }
+
+
+  /*
+   * Google Sheets may sometimes return
+   * a Date-like string.
+   */
+  var dateTime =
+    text.match(
+      /(\d{1,2}):(\d{2})\s*(am|pm)/
+    );
+
+  if (dateTime) {
+
+    var h =
+      parseInt(dateTime[1], 10);
+
+    var m = dateTime[2];
+    var p = dateTime[3];
+
+    if (p === 'pm' && h !== 12) {
+      h += 12;
+    }
+
+    if (p === 'am' && h === 12) {
+      h = 0;
+    }
+
+    return (
+      String(h).padStart(2, '0') +
+      ':' +
+      m
+    );
+
+  }
+
+  return '';
+}
+
+
+
+/* =========================================================
+   SUBMIT RECORD
+========================================================= */
+
+function submitRecord(event) {
+  event.preventDefault();
+
+  var form = document.getElementById('dataForm');
+  var data = {};
+
+  form.querySelectorAll('[data-field]').forEach(function (element) {
+    data[element.dataset.field] = element.value;
+  });
+
+  // Days Open (existing)
+  var selectedDays = [];
+  document.querySelectorAll('input[name="daysOpen"]:checked').forEach(function (checkbox) {
+    selectedDays.push(checkbox.value);
+  });
+  if (document.querySelector('input[name="daysOpen"]')) {
+    data.daysOpen = selectedDays.join(', ');
+  }
+
+  // NEW: Services and FAQs multi-select
+  ['services', 'faqs'].forEach(function (field) {
+    if (document.querySelector('input[name="' + field + '"]')) {
+      var selected = [];
+      document.querySelectorAll('input[name="' + field + '"]:checked').forEach(function (cb) {
+        selected.push(cb.value);
+      });
+      data[field] = selected.join(', ');
+    }
+  });
+
+  var button = document.getElementById('saveButton');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  var success = function(result) {
+    button.disabled = false;
+    button.textContent = 'Save Record';
+    showStatus(result.message || 'Saved successfully.', 'success');
+    cancelForm();
+    refreshDashboard();
+  };
+
+  var failure = function(errorObject) {
+    button.disabled = false;
+    button.textContent = 'Save Record';
+    showStatus(errorObject.message || 'Unable to save record.', 'error');
+  };
+
+  if (editingRow) {
+    google.script.run.withSuccessHandler(success).withFailureHandler(failure)
+      .adminUpdateRecord(currentTab, editingRow, data);
+  } else {
+    google.script.run.withSuccessHandler(success).withFailureHandler(failure)
+      .adminAddRecord(currentTab, data);
+  }
+}
+
+
+
+/* =========================================================
+   CANCEL FORM
+========================================================= */
+
+function cancelForm() {
+  editingRow = null;
+  document.getElementById('recordForm').classList.add('hidden');
+  document.getElementById('formGrid').innerHTML = '';
+}
+
+
+
+/* =========================================================
+   DELETE
+========================================================= */
+
+function openDeleteModal(sheetName, rowNumber) {
+  deleteSheet = sheetName;
+  deleteRow = rowNumber;
+  document.getElementById('deleteModal').classList.add('show');
+}
+
+function closeDeleteModal() {
+  deleteSheet = null;
+  deleteRow = null;
+  document.getElementById('deleteModal').classList.remove('show');
+}
+
+function confirmDelete() {
+  if (!deleteSheet || !deleteRow) { return; }
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      closeDeleteModal();
+      google.script.run
+        .withSuccessHandler(function() {
+          refreshDashboard();
+          showStatus(result.message, 'success');
+        })
+        .adminRenumberIds(deleteSheet);
+    })
+    .withFailureHandler(function(errorObject) {
+      closeDeleteModal();
+      showStatus(errorObject.message || 'Unable to delete record.', 'error');
+    })
+    .adminDeleteRecord(deleteSheet, deleteRow);
+}
+
+
+/* =========================================================
+   SETTINGS
+========================================================= */
+
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('show');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('show');
+  document.getElementById('currentPassword').value = '';
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmPassword').value = '';
+  document.getElementById('settingsError').classList.remove('show');
+}
+
+function changePassword(event) {
+  event.preventDefault();
+
+  var current = document.getElementById('currentPassword').value;
+  var newPassword = document.getElementById('newPassword').value;
+  var confirm = document.getElementById('confirmPassword').value;
+  var error = document.getElementById('settingsError');
+
+  error.classList.remove('show');
+
+  if (newPassword !== confirm) {
+    error.textContent = 'New passwords do not match.';
+    error.classList.add('show');
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      closeSettings();
+      showStatus(result.message, 'success');
+    })
+    .withFailureHandler(function(errorObject) {
+      error.textContent = errorObject.message || 'Unable to change password.';
+      error.classList.add('show');
+    })
+    .changeAdminPassword(current, newPassword);
+}
+
+
+
+/* =========================================================
+   STATUS MESSAGE
+========================================================= */
+
+function showStatus(message, type) {
+  var element = document.getElementById('statusMessage');
+  element.textContent = message;
+  element.className = 'status show ' + type;
+
+  setTimeout(function() {
+    element.classList.remove('show');
+  }, 3500);
+}
+
+
+
+/* =========================================================
+   ESCAPE HTML
+========================================================= */
+
+function escapeHtml(value) {
+
+  return String(
+    value === undefined || value === null
+      ? ''
+      : value
+  )
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#039;');
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+
+  <script>
+    window.CTU_BASE_URL = '<?= baseUrl ?>';
+    window.CTU_PAGE = '<?= page ?>';
+    window.CTU_ORG_ID = '<?= params.id ?>';
+  </script>
+
+  <?!= include('Nav'); ?>
+
+  <div class="detail-hero">
+    <div class="container">
+      <span class="back-link" onclick="CTU.goTo('organizations')">← Back to Organizations</span>
+      <div id="detailHeroContent">
+        <div class="bearing">Loading...</div>
+        <h1>Loading organization...</h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-grid" id="detailGrid">
+    <div class="state-message"><span class="spinner"></span>Loading organization details...</div>
+  </div>
+
+  <?!= include('Footer'); ?>
+  <?!= include('JavaScript'); ?>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      CTU.loadDirectoryData(renderOrgDetails, onDataError);
+    });
+
+    function onDataError() {
+      document.getElementById('detailGrid').innerHTML =
+        '<p class="state-message error">Unable to load organization information. Please try again.</p>';
+    }
+
+    function renderOrgDetails() {
+      var org = CTU.state.organizations.filter(function (o) {
+        return String(o.id) === String(window.CTU_ORG_ID);
+      })[0];
+
+      if (!org) {
+        document.getElementById('detailHeroContent').innerHTML =
+          '<div class="bearing">Not found</div><h1>Organization not found</h1>';
+        document.getElementById('detailGrid').innerHTML =
+          '<p class="state-message">This organization may have been removed or the link is incorrect. ' +
+          '<a href="#" onclick="CTU.goTo(\'organizations\'); return false;" style="text-decoration:underline;">Browse all organizations →</a></p>';
+        return;
+      }
+
+      document.getElementById('detailHeroContent').innerHTML =
+        '<div class="bearing">Student Organization</div>' +
+        '<h1>' + CTU.esc(org.name) + (org.acronym ? ' (' + CTU.esc(org.acronym) + ')' : '') + '</h1>' +
+        '<span class="badge category">' + CTU.esc(org.category || 'Category TBA') + '</span>';
+
+      var mainColumn =
+        '<div class="detail-panel">' +
+          '<h3>About</h3>' +
+          '<p>' + CTU.esc(org.description || 'Placeholder – update in Google Sheets') + '</p>' +
+        '</div>' +
+        '<div class="detail-panel">' +
+          '<h3>History</h3>' +
+          '<p>' + CTU.esc(org.history || 'TBA') + '</p>' +
+        '</div>' +
+        '<div class="detail-panel">' +
+          '<h3>Advocacy</h3>' +
+          '<p>' + CTU.esc(org.advocacy || 'TBA') + '</p>' +
+        '</div>';
+
+      var sidebar =
+        '<div class="detail-panel">' +
+          '<h3>Organization information</h3>' +
+          '<div class="info-list">' +
+            infoRow('Who can join', org.whoCanJoin) +
+            infoRow('College / Department', org.college) +
+            infoRow('Contact', org.contact) +
+            infoRow('Facebook', org.facebook) +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('detailGrid').innerHTML =
+        '<div>' + mainColumn + '</div>' +
+        '<div>' + sidebar + '</div>';
+
+      document.title = org.name + ' — CTU Compass';
+    }
+
+    function infoRow(label, value) {
+      return '<div class="info-row">' +
+        '<span class="info-label">' + CTU.esc(label) + '</span>' +
+        '<span class="info-value">' + CTU.esc(value || 'TBA') + '</span>' +
+      '</div>';
+    }
+  </script>
+
+</body>
+</html>

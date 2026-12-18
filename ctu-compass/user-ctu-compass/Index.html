@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+
+<div class="compass-bg">
+  <div class="compass-ring">
+
+    <span class="compass-n">N</span>
+    <span class="compass-e">E</span>
+    <span class="compass-s">S</span>
+    <span class="compass-w">W</span>
+
+    <div class="compass-needle">
+      <div class="needle-north"></div>
+      <div class="needle-south"></div>
+    </div>
+
+    <div class="compass-center"></div>
+
+  </div>
+</div>
+
+<div class="compass-bg compass-bg-2">
+  <div class="compass-ring">
+
+    <span class="compass-n">N</span>
+    <span class="compass-e">E</span>
+    <span class="compass-s">S</span>
+    <span class="compass-w">W</span>
+
+    <div class="compass-needle">
+      <div class="needle-north"></div>
+      <div class="needle-south"></div>
+    </div>
+
+    <div class="compass-center"></div>
+
+  </div>
+</div>
+
+<div class="compass-bg compass-bg-3">
+  <div class="compass-ring">
+    <span class="compass-n">N</span>
+    <span class="compass-e">E</span>
+    <span class="compass-s">S</span>
+    <span class="compass-w">W</span>
+
+    <div class="compass-needle">
+      <div class="needle-north"></div>
+      <div class="needle-south"></div>
+    </div>
+
+    <div class="compass-center"></div>
+  </div>
+</div>
+
+<div class="compass-bg-4">
+  <div class="compass-ring">
+    <span class="compass-n">N</span>
+    <span class="compass-e">E</span>
+    <span class="compass-s">S</span>
+    <span class="compass-w">W</span>
+
+    <div class="compass-needle">
+      <div class="needle-north"></div>
+      <div class="needle-south"></div>
+    </div>
+
+    <div class="compass-center"></div>
+  </div>
+</div>
+
+
+<div class="compass-bg-5">
+  <div class="compass-ring">
+    <span class="compass-n">N</span>
+    <span class="compass-e">E</span>
+    <span class="compass-s">S</span>
+    <span class="compass-w">W</span>
+
+    <div class="compass-needle">
+      <div class="needle-north"></div>
+      <div class="needle-south"></div>
+    </div>
+
+    <div class="compass-center"></div>
+  </div>
+</div>
+
+  <script>
+    window.CTU_BASE_URL = '<?= baseUrl ?>';
+    window.CTU_PAGE = '<?= page ?>';
+  </script>
+
+  <?!= include('Nav'); ?>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero-grid">
+    <div class="hero-copy">
+      <span class="pill">Welcome to CTU Compass</span>
+      <div class="bearing on-paper">New here? Start with a search</div>
+      <h1 class="hero-heading">Whatever you're looking for,<br><em>we've got your back — just ask us!</em></h1>
+      <p class="hero-lede">
+        Type what you actually need — "COR," "lost ID," "Registrar's Office," "TOR" —
+        and CTU Compass finds the office, service, or org behind it.
+      </p>
+    </div>
+
+    <div class="search-card">
+      <div class="bearing">Bearing: wherever you need to go</div>
+      <h2>What do you need today?</h2>
+
+      <div class="search-pill">
+        <span class="icon">🔍</span>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder='Try "COR," "SSG," or "lost ID"...'
+          autocomplete="off"
+          oninput="onSearchInput()"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); runSearch(); }" />
+        <button onclick="runSearch()">Search</button>
+      </div>
+
+      <p class="search-helper">One search finds the office, the service, and the FAQ — all at once.</p>
+
+      <div class="popular-label">Popular right now</div>
+      <div class="chip-row">
+        <span class="chip" onclick="quickSearch('Certificate of Registration')">Certificate of Registration</span>
+        <span class="chip" onclick="quickSearch('Lost ID')">Lost ID</span>
+        <span class="chip" onclick="quickSearch('Scholarship')">Scholarship</span>
+        <span class="chip" onclick="quickSearch('Registrar')">Registrar's Office</span>
+        <span class="chip" onclick="quickSearch('Clinic')">Clinic</span>
+      </div>
+
+      <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+  </section>
+
+  <!-- ============ FLOW PANEL ============ -->
+  <div class="container">
+    <div class="flow-panel">
+      <div class="flow-row">
+        <div class="flow-step">
+          <div class="bearing on-paper">You type</div>
+          <strong>"COR"</strong>
+          <span class="sub">three letters, one intent</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="bearing on-paper">Compass finds</div>
+          <strong>Certificate of Registration</strong>
+          <span class="sub">Service · handled by Registrar</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="bearing on-paper">You land on</div>
+          <strong>Registrar</strong>
+          <span class="sub" id="flowLandOn">Admin Bldg · 1st floor</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- ============ QUICK ACCESS ============ -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Quick access</h2>
+          <p class="section-sub">The four requests students make most, all semester long.</p>
+        </div>
+      </div>
+      <div class="quick-grid" id="quickAccessGrid">
+        <div class="quick-card"><span class="quick-num">01</span><strong>Loading...</strong></div>
+        <div class="quick-card"><span class="quick-num">02</span><strong>Loading...</strong></div>
+        <div class="quick-card"><span class="quick-num">03</span><strong>Loading...</strong></div>
+        <div class="quick-card"><span class="quick-num">04</span><strong>Loading...</strong></div>
+      </div>
+    </section>
+
+    <!-- ============ POPULAR SERVICES ============ -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Popular Services</h2>
+        <a class="see-all" href="#" onclick="CTU.goTo('faqs'); return false;">See all FAQs →</a>
+      </div>
+      <div class="card-grid" id="servicesGrid">
+        <p class="state-message"><span class="spinner"></span>Loading services...</p>
+      </div>
+    </section>
+
+    <!-- ============ CAMPUS OFFICES ============ -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Campus Offices</h2>
+        <a class="see-all" href="#" onclick="CTU.goTo('offices'); return false;">See all offices →</a>
+      </div>
+      <div class="card-grid" id="officesGrid">
+        <p class="state-message"><span class="spinner"></span>Loading offices...</p>
+      </div>
+    </section>
+
+    <!-- ============ STUDENT ORGANIZATIONS ============ -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Student Organizations</h2>
+        <a class="see-all" href="#" onclick="CTU.goTo('organizations'); return false;">See all organizations →</a>
+      </div>
+      <div class="card-grid" id="orgsGrid">
+        <p class="state-message"><span class="spinner"></span>Loading organizations...</p>
+      </div>
+    </section>
+
+    <!-- ============ SSG ============ -->
+    
+
+    <!-- ============ FAQ ============ -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Frequently Asked Questions</h2>
+        <a class="see-all" href="#" onclick="CTU.goTo('faqs'); return false;">See all FAQs →</a>
+      </div>
+      <div id="faqList">
+        <p class="state-message"><span class="spinner"></span>Loading FAQs...</p>
+      </div>
+    </section>
+
+    <!-- ============ EXPLORE ============ -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Explore CTU Compass</h2>
+          <p class="section-sub">Every way there is to find your way around.</p>
+        </div>
+      </div>
+      <div class="explore-grid">
+        <div class="explore-card" onclick="CTU.goTo('offices')">
+          <div class="explore-icon">🏛️</div>
+          <h3>Offices</h3>
+          <p>Browse every university office — building, hours, contact, and what they handle.</p>
+          <span class="learn-more">Browse offices →</span>
+        </div>
+        <div class="explore-card" onclick="CTU.goTo('organizations')">
+          <div class="explore-icon">👥</div>
+          <h3>Organizations</h3>
+          <p>Find accredited student orgs, their advocacies, and how to join.</p>
+          <span class="learn-more">Browse organizations →</span>
+        </div>
+        <div class="explore-card" onclick="CTU.goTo('campus-map')">
+          <div class="explore-icon">🗺️</div>
+          <h3>Campus Map</h3>
+          <p>See labeled buildings and every office housed inside each one.</p>
+          <span class="learn-more">Open map →</span>
+        </div>
+        <div class="explore-card" onclick="CTU.goTo('faqs')">
+          <div class="explore-icon">❓</div>
+          <h3>FAQs</h3>
+          <p>Straight answers to the questions every student ends up asking.</p>
+          <span class="learn-more">Read FAQs →</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <?!= include('Footer'); ?>
+
+  <?!= include('JavaScript'); ?>
+  <script>
+    // ----------------------------------------------------------
+    // Homepage-specific logic. Everything shared (search, data
+    // loading, navigation) lives in CTU (JavaScript.html).
+    // ----------------------------------------------------------
+
+    document.addEventListener('DOMContentLoaded', function () {
+      CTU.loadDirectoryData(onDataReady, onDataError);
+    });
+
+    function onDataReady() {
+      renderQuickAccess();
+      renderPopularServices();
+      renderOffices();
+      renderOrganizations();
+      renderFAQs();
+    }
+
+    function onDataError() {
+      ['quickAccessGrid', 'servicesGrid', 'officesGrid', 'orgsGrid', 'faqList'].forEach(function (id) {
+        document.getElementById(id).innerHTML =
+          '<p class="state-message error">Unable to load campus information. Please try again.</p>';
+      });
+    }
+
+    // The four highest-intent student requests, per the CTU Compass
+    // spec's Quick Access list. Each pulls its subtitle live from
+    // Sheets data (office/building) so it stays accurate as the
+    // directory is updated by admins.
+    function renderQuickAccess() {
+      var grid = document.getElementById('quickAccessGrid');
+
+      var lookups = [
+        { label: 'Get my COR', serviceName: 'Certificate of Registration' },
+        { label: 'Replace lost ID', serviceName: 'Student ID Replacement' },
+        { label: 'Apply for scholarship', serviceName: 'Scholarship Application' },
+        { label: 'Visit the clinic', officeName: 'Medical Clinic' }
+      ];
+
+      grid.innerHTML = lookups.map(function (item, i) {
+        var sub = 'TBA';
+        var targetPage = 'offices';
+        var targetId = null;
+
+        if (item.serviceName) {
+          var service = CTU.state.services.filter(function (s) { return s.name === item.serviceName; })[0];
+          if (service) {
+            sub = CTU.esc(service.office);
+            var office = CTU.state.offices.filter(function (o) { return o.name === service.office; })[0];
+            if (office) { targetId = office.id; }
+          }
+        } else if (item.officeName) {
+          var clinic = CTU.state.offices.filter(function (o) { return o.name === item.officeName; })[0];
+          if (clinic) {
+            sub = CTU.esc(clinic.building);
+            targetId = clinic.id;
+          }
+        }
+
+        var num = '0' + (i + 1);
+        var action = targetId
+          ? "CTU.goTo('office-details', {id:'" + targetId + "'})"
+          : "CTU.goTo('offices')";
+
+        return '<div class="quick-card" onclick="' + action + '">' +
+          '<span class="quick-num">' + num + '</span>' +
+          '<strong>' + CTU.esc(item.label) + '</strong>' +
+          '<span class="sub">' + sub + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderPopularServices() {
+      var items = CTU.state.services.slice(0, 6);
+      var grid = document.getElementById('servicesGrid');
+      if (!items.length) {
+        grid.innerHTML = '<p class="state-message">No services available yet.</p>';
+        return;
+      }
+      grid.innerHTML = items.map(function (s) {
+        return '<div class="card">' +
+          '<h3>' + CTU.esc(s.name) + '</h3>' +
+          '<div class="meta">' +
+            '<span>Office: ' + CTU.esc(s.office) + '</span>' +
+            '<span>Fee: ' + CTU.esc(s.fee) + '</span>' +
+          '</div>' +
+          '<a class="learn-more" href="#" onclick="CTU.goTo(\'offices\'); return false;">View office →</a>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderOffices() {
+      var items = CTU.state.offices.slice(0, 6);
+      var grid = document.getElementById('officesGrid');
+      if (!items.length) {
+        grid.innerHTML = '<p class="state-message">No offices available yet.</p>';
+        return;
+      }
+      grid.innerHTML = items.map(function (o) {
+        var status = CTU.computeStatus(o);
+
+        // Hours come from the normalized openingTime/closingTime
+        // fields (see normalizeOfficeRecord_ in Offices.gs) — the
+        // same fields Office.html and OfficeDetails.html display —
+        // instead of a combined "hours" field that doesn't exist in
+        // the schema. This is what kept the homepage cards blank.
+        var hours = (o.openingTime && o.closingTime)
+          ? o.openingTime + ' – ' + o.closingTime
+          : 'Hours TBA';
+
+        return '<div class="card">' +
+          '<span class="badge ' + status.cls + '">' + status.label + '</span>' +
+          '<h3>' + CTU.esc(o.name) + '</h3>' +
+          '<div class="meta">' +
+            '<span>' + CTU.esc(o.building) + (o.floor ? ' • ' + CTU.esc(o.floor) : '') + '</span>' +
+            '<span>' + CTU.esc(hours) + '</span>' +
+          '</div>' +
+          '<a class="learn-more" href="#" onclick="CTU.goTo(\'office-details\', {id: \'' + o.id + '\'}); return false;">Learn More →</a>' +
+        '</div>';
+      }).join('');
+    }
+
+    // Re-render every 60s so a page left open across an hour
+    // boundary doesn't keep showing a stale Open/Closed badge.
+    setInterval(function () {
+      if (CTU.state.loaded) renderOffices();
+    }, 60000);
+
+    function renderOrganizations() {
+      var items = CTU.state.organizations.slice(0, 6);
+      var grid = document.getElementById('orgsGrid');
+      if (!items.length) {
+        grid.innerHTML = '<p class="state-message">No organizations available yet.</p>';
+        return;
+      }
+      grid.innerHTML = items.map(function (o) {
+        return '<div class="card">' +
+          '<span class="badge category">' + CTU.esc(o.category || 'Category TBA') + '</span>' +
+          '<h3>' + CTU.esc(o.name) + (o.acronym ? ' (' + CTU.esc(o.acronym) + ')' : '') + '</h3>' +
+          '<a class="learn-more" href="#" onclick="CTU.goTo(\'organization-details\', {id: \'' + o.id + '\'}); return false;">Learn More →</a>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderFAQs() {
+      var items = CTU.state.faqs.slice(0, 5);
+      var list = document.getElementById('faqList');
+      if (!items.length) {
+        list.innerHTML = '<p class="state-message">No FAQs available yet.</p>';
+        return;
+      }
+      list.innerHTML = items.map(function (f, i) {
+        return '<div class="faq-item" id="faq-' + i + '">' +
+          '<div class="faq-question" onclick="toggleFAQ(' + i + ')">' +
+            CTU.esc(f.question) + '<span>+</span>' +
+          '</div>' +
+          '<div class="faq-answer">' + CTU.esc(f.answer) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function toggleFAQ(i) {
+      document.getElementById('faq-' + i).classList.toggle('open');
+    }
+
+    // ----------------------------------------------------------
+    // Search box behavior
+    // ----------------------------------------------------------
+    var searchDebounceTimer = null;
+
+    function onSearchInput() {
+      clearTimeout(searchDebounceTimer);
+      var value = document.getElementById('searchInput').value;
+      searchDebounceTimer = setTimeout(function () { showSuggestions(value); }, 120);
+    }
+
+    function showSuggestions(query) {
+      var box = document.getElementById('searchSuggestions');
+      var q = query.trim();
+
+      if (!q) { box.classList.remove('open'); box.innerHTML = ''; return; }
+
+      var results = CTU.search(q);
+      var total = CTU.countResults(results);
+
+      if (total === 0) {
+        box.innerHTML =
+          '<div class="suggestion-empty">' +
+            'No results found.<br>Try: Registrar, COR, TOR, Scholarship, Clinic, Library' +
+          '</div>';
+        box.classList.add('open');
+        return;
+      }
+
+      var html = '';
+      html += suggestionGroup('Services', results.services, function (s) {
+        return { title: s.name, sub: s.office, action: "CTU.goTo('offices')" };
+      });
+      html += suggestionGroup('Offices', results.offices, function (o) {
+        return { title: o.name, sub: o.building, action: "CTU.goTo('office-details', {id:'" + o.id + "'})" };
+      });
+      html += suggestionGroup('Organizations', results.organizations, function (o) {
+        return { title: o.name, sub: o.category, action: "CTU.goTo('organization-details', {id:'" + o.id + "'})" };
+      });
+      html += suggestionGroup('FAQs', results.faqs, function (f) {
+        return { title: f.question, sub: f.category, action: "CTU.goTo('faqs')" };
+      });
+
+      box.innerHTML = html;
+      box.classList.add('open');
+    }
+
+    function suggestionGroup(label, items, mapFn) {
+      if (!items.length) return '';
+      var html = '<div class="suggestion-group-label">' + label + '</div>';
+      items.slice(0, 4).forEach(function (item) {
+        var mapped = mapFn(item);
+        html += '<div class="suggestion-item" onclick="' + mapped.action + '">' +
+          CTU.esc(mapped.title) +
+          (mapped.sub ? '<div class="sub">' + CTU.esc(mapped.sub) + '</div>' : '') +
+        '</div>';
+      });
+      return html;
+    }
+
+    function runSearch() {
+      var q = document.getElementById('searchInput').value.trim();
+      if (!q) return;
+      showSuggestions(q);
+    }
+
+    function quickSearch(term) {
+      document.getElementById('searchInput').value = term;
+      showSuggestions(term);
+    }
+
+    document.addEventListener('click', function (e) {
+      var wrap = document.querySelector('.search-card');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('searchSuggestions').classList.remove('open');
+      }
+    });
+  </script>
+
+</body>
+</html>

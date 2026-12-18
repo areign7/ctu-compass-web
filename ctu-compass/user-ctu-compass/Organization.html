@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+
+  <script>
+    window.CTU_BASE_URL = '<?= baseUrl ?>';
+    window.CTU_PAGE = '<?= page ?>';
+  </script>
+
+  <?!= include('Nav'); ?>
+
+  <div class="page-header">
+    <div class="bearing on-paper">Student Organizations</div>
+    <h1>Find your community on campus</h1>
+    <p>Search by name or acronym, or filter by category to find accredited student organizations.</p>
+  </div>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="search-pill">
+        <span class="icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Search organizations..." autocomplete="off" oninput="onFilterChange()" />
+      </div>
+    </div>
+
+    <div class="filter-row" id="categoryFilters">
+      <button class="filter-btn active" data-category="all" onclick="setCategoryFilter('all')">All</button>
+      <button class="filter-btn" data-category="Academic" onclick="setCategoryFilter('Academic')">Academic</button>
+      <button class="filter-btn" data-category="Leadership" onclick="setCategoryFilter('Leadership')">Leadership</button>
+      <button class="filter-btn" data-category="Student Government" onclick="setCategoryFilter('Student Government')">Student Government</button>
+      <button class="filter-btn" data-category="Arts & Culture" onclick="setCategoryFilter('Arts & Culture')">Arts & Culture</button>
+      <button class="filter-btn" data-category="Service" onclick="setCategoryFilter('Service')">Service</button>
+      <button class="filter-btn" data-category="Recreation" onclick="setCategoryFilter('Recreation')">Recreation</button>
+      <button class="filter-btn" data-category="Entrepreneurship" onclick="setCategoryFilter('Entrepreneurship')">Entrepreneurship</button>
+    </div>
+
+    <p class="results-count" id="resultsCount"></p>
+
+    <section class="section" style="padding-top:0;">
+      <div class="card-grid" id="orgsGrid">
+        <p class="state-message"><span class="spinner"></span>Loading organizations...</p>
+      </div>
+    </section>
+  </main>
+
+  <?!= include('Footer'); ?>
+  <?!= include('JavaScript'); ?>
+  <script>
+    var currentCategoryFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', function () {
+      CTU.loadDirectoryData(renderOrgsList, onDataError);
+    });
+
+    function onDataError() {
+      document.getElementById('orgsGrid').innerHTML =
+        '<p class="state-message error">Unable to load campus information. Please try again.</p>';
+    }
+
+    function setCategoryFilter(category) {
+      currentCategoryFilter = category;
+      document.querySelectorAll('#categoryFilters .filter-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-category') === category);
+      });
+      renderOrgsList();
+    }
+
+    function onFilterChange() { renderOrgsList(); }
+
+    function renderOrgsList() {
+      var query = document.getElementById('searchInput').value.trim().toLowerCase();
+      var all = CTU.state.organizations;
+
+      var filtered = all.filter(function (o) {
+        var matchesQuery = !query ||
+          String(o.name).toLowerCase().indexOf(query) !== -1 ||
+          String(o.acronym).toLowerCase().indexOf(query) !== -1 ||
+          String(o.description).toLowerCase().indexOf(query) !== -1;
+
+        var matchesCategory = currentCategoryFilter === 'all' ||
+          String(o.category) === currentCategoryFilter;
+
+        return matchesQuery && matchesCategory;
+      });
+
+      document.getElementById('resultsCount').textContent =
+        filtered.length + (filtered.length === 1 ? ' organization found' : ' organizations found');
+
+      var grid = document.getElementById('orgsGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML =
+          '<p class="state-message">No results found.<br>Try: SSG, PSITS, GDSC, or browse by category above.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (o) {
+        return '<div class="card">' +
+          '<span class="badge category">' + CTU.esc(o.category || 'Category TBA') + '</span>' +
+          '<h3>' + CTU.esc(o.name) + (o.acronym ? ' (' + CTU.esc(o.acronym) + ')' : '') + '</h3>' +
+          '<a class="learn-more" href="#" onclick="CTU.goTo(\'organization-details\', {id: \'' + o.id + '\'}); return false;">Learn More →</a>' +
+        '</div>';
+      }).join('');
+    }
+  </script>
+
+</body>
+</html>

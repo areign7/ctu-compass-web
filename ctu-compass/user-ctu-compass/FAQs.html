@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+
+  <script>
+    window.CTU_BASE_URL = '<?= baseUrl ?>';
+    window.CTU_PAGE = '<?= page ?>';
+  </script>
+
+  <?!= include('Nav'); ?>
+
+  <div class="page-header">
+    <div class="bearing on-paper">Frequently Asked Questions</div>
+    <h1>Straight answers, fast</h1>
+    <p>Search a question, or filter by category. Every answer links back to the office that handles it.</p>
+  </div>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="search-pill">
+        <span class="icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Search FAQs..." autocomplete="off" oninput="onFilterChange()" />
+      </div>
+    </div>
+
+    <div class="filter-row" id="categoryFilters"></div>
+
+    <p class="results-count" id="resultsCount"></p>
+
+    <section class="section" style="padding-top:0;">
+      <div id="faqList">
+        <p class="state-message"><span class="spinner"></span>Loading FAQs...</p>
+      </div>
+    </section>
+  </main>
+
+  <?!= include('Footer'); ?>
+  <?!= include('JavaScript'); ?>
+  <script>
+    var currentCategoryFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', function () {
+      CTU.loadDirectoryData(function () {
+        renderCategoryFilters();
+        renderFAQList();
+      }, onDataError);
+    });
+
+    function onDataError() {
+      document.getElementById('faqList').innerHTML =
+        '<p class="state-message error">Unable to load campus information. Please try again.</p>';
+    }
+
+    function renderCategoryFilters() {
+      var categories = [];
+      CTU.state.faqs.forEach(function (f) {
+        if (f.category && categories.indexOf(f.category) === -1) categories.push(f.category);
+      });
+
+      var box = document.getElementById('categoryFilters');
+      var html = '<button class="filter-btn active" data-category="all" onclick="setCategoryFilter(\'all\')">All</button>';
+      categories.forEach(function (c) {
+        html += '<button class="filter-btn" data-category="' + CTU.esc(c) + '" onclick="setCategoryFilter(\'' +
+          c.replace(/'/g, "\\'") + '\')">' + CTU.esc(c) + '</button>';
+      });
+      box.innerHTML = html;
+    }
+
+    function setCategoryFilter(category) {
+      currentCategoryFilter = category;
+      document.querySelectorAll('#categoryFilters .filter-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-category') === category);
+      });
+      renderFAQList();
+    }
+
+    function onFilterChange() { renderFAQList(); }
+
+    function renderFAQList() {
+      var query = document.getElementById('searchInput').value.trim().toLowerCase();
+      var all = CTU.state.faqs;
+
+      var filtered = all.filter(function (f) {
+        var matchesQuery = !query ||
+          String(f.question).toLowerCase().indexOf(query) !== -1 ||
+          String(f.answer).toLowerCase().indexOf(query) !== -1;
+
+        var matchesCategory = currentCategoryFilter === 'all' || f.category === currentCategoryFilter;
+
+        return matchesQuery && matchesCategory;
+      });
+
+      document.getElementById('resultsCount').textContent =
+        filtered.length + (filtered.length === 1 ? ' question found' : ' questions found');
+
+      var list = document.getElementById('faqList');
+
+      if (!filtered.length) {
+        list.innerHTML =
+          '<p class="state-message">No results found.<br>Try: Registrar, COR, TOR, Scholarship, Clinic, Library</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(function (f, i) {
+        var office = CTU.state.offices.filter(function (o) { return o.name === f.relatedOffice; })[0];
+        var officeLink = office
+          ? '<div class="related-item" style="margin-top:10px; display:inline-block;" onclick="event.stopPropagation(); CTU.goTo(\'office-details\', {id:\'' + office.id + '\'})">Related office: ' + CTU.esc(office.name) + ' →</div>'
+          : '';
+
+        return '<div class="faq-item" id="faq-' + i + '">' +
+          '<div class="faq-question" onclick="toggleFAQ(' + i + ')">' +
+            CTU.esc(f.question) + '<span>+</span>' +
+          '</div>' +
+          '<div class="faq-answer">' + CTU.esc(f.answer) + officeLink + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function toggleFAQ(i) {
+      document.getElementById('faq-' + i).classList.toggle('open');
+    }
+  </script>
+
+</body>
+</html>

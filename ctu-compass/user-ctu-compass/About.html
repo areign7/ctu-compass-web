@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+
+  <script>
+    window.CTU_BASE_URL = '<?= baseUrl ?>';
+    window.CTU_PAGE = '<?= page ?>';
+  </script>
+
+  <?!= include('Nav'); ?>
+
+  <div class="page-header">
+    <div class="bearing on-paper">About</div>
+    <h1>About CTU Compass</h1>
+    <p>What this directory is, how it works, and how it stays up to date.</p>
+  </div>
+
+  <main class="container">
+    <section class="section" style="padding-top:20px;">
+      <div class="detail-panel" style="max-width:760px;">
+        <h3>Mission</h3>
+        <p>
+          CTU Compass exists to answer one recurring question as quickly as possible:
+          "which office handles this, and where do I actually go?" Instead of asking around
+          or guessing, students can search a service, a form, or even just an acronym like
+          "TOR" or "COR," and land directly on the office responsible for it — its building,
+          floor, hours, and contact details, in one place.
+        </p>
+      </div>
+
+      <div class="detail-panel" style="max-width:760px;">
+        <h3>How it works</h3>
+        <p>
+          CTU Compass is built on Google Apps Script, with Google Sheets as its database.
+          Campus administrators maintain office, organization, service, and FAQ information
+          directly in a spreadsheet — no separate database or hosting platform required.
+          When information changes, it's reflected here after the update is saved and the
+          site's cache refreshes.
+        </p>
+      </div>
+
+      <div class="detail-panel" style="max-width:760px;">
+        <h3>Data accuracy</h3>
+        <p>
+          Some entries are still marked <strong>TBA</strong> or <em>"Placeholder – update in
+          Google Sheets"</em> while campus administrators finish verifying details like office
+          hours, fees, and contact numbers. If something looks incomplete, that's why —
+          it hasn't been confirmed yet, not because it was left out by mistake.
+        </p>
+      </div>
+
+      <div class="detail-panel" style="max-width:760px;">
+        <h3>Developer</h3>
+        <p>
+          CTU Compass — Version 1.0. Built as a campus directory project for
+          Cebu Technological University, Main Campus.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <?!= include('Footer'); ?>
+  <?!= include('JavaScript'); ?>
+
+</body>
+</html>

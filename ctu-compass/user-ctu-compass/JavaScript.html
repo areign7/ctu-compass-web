@@ -1,0 +1,275 @@
+<script>
+  /* ============================================================
+     CTU COMPASS — Shared Frontend Logic
+     Loaded on every page via <?!= include('JavaScript'); ?>
+
+     Responsibilities:
+       1. Load all directory data ONCE per page view (getDirectoryData)
+       2. Keep it in memory (CTU.state)
+       3. Search it locally in JS — no google.script.run per keystroke
+       4. Provide small rendering/navigation helpers reused by pages
+     ============================================================ */
+
+  var CTU = (function () {
+
+    var state = {
+      offices: [],
+      organizations: [],
+      services: [],
+      faqs: [],
+      loaded: false
+    };
+
+    // ---------------------------------------------------------
+    // Search aliases (from the CTU Compass spec, section 12).
+    // Keys are canonical terms; values are alternate words
+    // students might type instead. Matching is bidirectional
+    // and case-insensitive.
+    // ---------------------------------------------------------
+    var ALIASES = {
+      'registrar': ['registration', 'enrollment', 'records', 'tor', 'cor'],
+      'scholarship': ['financial aid', 'grant', 'stipend'],
+      'clinic': ['medical', 'health', 'doctor', 'nurse', 'infirmary'],
+      'library': ['books', 'study', 'reference', 'reading'],
+      'cashier': ['payment', 'tuition', 'fees', 'billing'],
+      'guidance': ['counseling', 'psychology', 'advising'],
+      'cor': ['certificate of registration', 'enrollment form'],
+      'tor': ['transcript', 'transcript of records', 'academic records'],
+      'id': ['student id', 'identification', 'lost id', 'replacement'],
+      'ssg': ['supreme student government', 'student council', 'student government'],
+      'psits': ['it students', 'computer society', 'technology students']
+    };
+
+    /**
+     * Given a lowercase search term typed by the user, returns an
+     * expanded list of terms to match against (the term itself, plus
+     * any alias family it belongs to in either direction).
+     */
+    function expandSearchTerms(term) {
+      var terms = [term];
+
+      Object.keys(ALIASES).forEach(function (canonical) {
+        var aliasList = ALIASES[canonical];
+        var matchesCanonical = canonical === term;
+        var matchesAlias = aliasList.indexOf(term) !== -1;
+
+        if (matchesCanonical || matchesAlias) {
+          terms.push(canonical);
+          aliasList.forEach(function (a) { terms.push(a); });
+        }
+      });
+
+      // De-duplicate.
+      return terms.filter(function (t, i) { return terms.indexOf(t) === i; });
+    }
+
+    /**
+     * True if any of the given fields on `item` contain any of the
+     * search terms as a substring (case-insensitive).
+     */
+    function itemMatches(item, fields, terms) {
+      for (var f = 0; f < fields.length; f++) {
+        var value = String(item[fields[f]] || '').toLowerCase();
+        for (var t = 0; t < terms.length; t++) {
+          if (terms[t] && value.indexOf(terms[t]) !== -1) return true;
+        }
+      }
+      return false;
+    }
+
+    /**
+     * Loads all directory data from the backend exactly once and
+     * caches it in memory for the lifetime of the page. Subsequent
+     * calls resolve instantly from memory instead of calling
+     * google.script.run again.
+     *
+     * Usage:
+     *   CTU.loadDirectoryData(function() { ... data ready ... },
+     *                         function(err) { ... show error ... });
+     */
+    function loadDirectoryData(onReady, onError) {
+      if (state.loaded) {
+        onReady(state);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function (data) {
+          state.offices = data.offices || [];
+          state.organizations = data.organizations || [];
+          state.services = data.services || [];
+          state.faqs = data.faqs || [];
+          state.loaded = true;
+          onReady(state);
+        })
+        .withFailureHandler(function (err) {
+          console.error('getDirectoryData failed:', err);
+          if (onError) onError(err);
+        })
+        .getDirectoryData();
+    }
+
+    /**
+     * Searches all four datasets locally (in the browser) and returns
+     * results grouped by category, e.g.:
+     *   { services: [...], offices: [...], organizations: [...], faqs: [...] }
+     * Call loadDirectoryData() first — this does not hit the server.
+     */
+    function search(query) {
+      var q = String(query || '').trim().toLowerCase();
+      var empty = { offices: [], organizations: [], services: [], faqs: [] };
+      if (!q) return empty;
+
+      var terms = expandSearchTerms(q);
+
+      return {
+        services: state.services.filter(function (s) {
+          return itemMatches(s, ['name', 'type', 'office', 'description'], terms);
+        }),
+        offices: state.offices.filter(function (o) {
+          return itemMatches(o, ['name', 'description', 'building'], terms);
+        }),
+        organizations: state.organizations.filter(function (o) {
+          return itemMatches(o, ['name', 'acronym', 'category', 'description'], terms);
+        }),
+        faqs: state.faqs.filter(function (f) {
+          return itemMatches(f, ['question', 'answer', 'category'], terms);
+        })
+      };
+    }
+
+    /** Total result count across all groups — handy for "no results" checks. */
+    function countResults(grouped) {
+      return grouped.offices.length + grouped.organizations.length +
+        grouped.services.length + grouped.faqs.length;
+    }
+
+    // ---------------------------------------------------------
+    // Automatic Open/Closed status, computed from the office's
+    // OWN openingTime / closingTime / daysOpen fields — the same
+    // fields Office.html and OfficeDetails.html display — against
+    // the visitor's current local time.
+    //
+    // These fields are already normalized server-side (see
+    // normalizeOfficeRecord_ in Offices.gs) into consistent
+    // "h:mm AM/PM" strings before they ever reach the browser, so
+    // this function never has to guess at Sheets Date objects.
+    //
+    // The "status" column still exists and still WINS if an admin
+    // explicitly sets it to "Closed" — e.g. for a holiday or
+    // emergency closure the weekly hours don't capture. If status
+    // is blank, "TBA", or "Open", the schedule decides instead.
+    // ---------------------------------------------------------
+    var DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+    function parseDayRange_(daysText) {
+      var text = String(daysText || '').trim();
+      var startDay = 1, endDay = 5; // default assumption: Monday–Friday
+      if (!text || text.toUpperCase() === 'TBA') return { startDay: startDay, endDay: endDay };
+
+      var dayMatch = text.match(/([A-Za-z]{3,9})\s*(?:-|–|to)\s*([A-Za-z]{3,9})/);
+      if (dayMatch) {
+        var d1 = DAY_NAMES.findIndex(function (d) { return dayMatch[1].toLowerCase().indexOf(d) === 0; });
+        var d2 = DAY_NAMES.findIndex(function (d) { return dayMatch[2].toLowerCase().indexOf(d) === 0; });
+        if (d1 !== -1 && d2 !== -1) { startDay = d1; endDay = d2; }
+      }
+      return { startDay: startDay, endDay: endDay };
+    }
+
+    function parseTimeToMinutes_(timeText) {
+      var m = String(timeText || '').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM|am|pm)/);
+      if (!m) return null;
+      var h = parseInt(m[1], 10);
+      var min = m[2] ? parseInt(m[2], 10) : 0;
+      var period = m[3].toUpperCase();
+      if (period === 'PM' && h !== 12) h += 12;
+      if (period === 'AM' && h === 12) h = 0;
+      return h * 60 + min;
+    }
+
+    /**
+     * Builds a schedule straight from the office's own openingTime /
+     * closingTime / daysOpen fields — the exact same fields
+     * Office.html and OfficeDetails.html display — so the badge can
+     * never disagree with the hours text printed elsewhere. Returns
+     * null if hours aren't set yet (e.g. still "TBA").
+     */
+    function parseOfficeSchedule_(office) {
+      var startMin = parseTimeToMinutes_(office && office.openingTime);
+      var endMin = parseTimeToMinutes_(office && office.closingTime);
+      if (startMin === null || endMin === null) return null;
+
+      var dayRange = parseDayRange_(office && office.daysOpen);
+      return { startDay: dayRange.startDay, endDay: dayRange.endDay, startMin: startMin, endMin: endMin };
+    }
+
+    /**
+     * Returns { label, cls, isOpen } for an office, using its
+     * current-time schedule unless "status" explicitly overrides it.
+     */
+    function computeStatus(office) {
+      var manual = String((office && office.status) || '').trim().toLowerCase();
+      if (manual === 'closed') {
+        return { label: 'Closed', cls: 'closed', isOpen: false };
+      }
+
+      var parsed = parseOfficeSchedule_(office);
+      if (!parsed) {
+        if (manual === 'open') return { label: 'Open', cls: 'open', isOpen: true };
+        return { label: 'Hours TBA', cls: 'closed', isOpen: false };
+      }
+
+      var now = new Date();
+      var day = now.getDay();
+      var minutes = now.getHours() * 60 + now.getMinutes();
+
+      var dayInRange = parsed.startDay <= parsed.endDay
+        ? (day >= parsed.startDay && day <= parsed.endDay)
+        : (day >= parsed.startDay || day <= parsed.endDay); // handles a wrap-around range
+
+      var timeInRange = minutes >= parsed.startMin && minutes < parsed.endMin;
+      var isOpen = dayInRange && timeInRange;
+
+      return isOpen
+        ? { label: 'Open now', cls: 'open', isOpen: true }
+        : { label: 'Closed', cls: 'closed', isOpen: false };
+    }
+
+    // ---------------------------------------------------------
+    // Navigation — builds a URL back to the single Web App
+    // deployment with the right ?page=...&id=... parameters.
+    // BASE_URL is injected per-page from the server template.
+    // ---------------------------------------------------------
+    function goTo(page, params) {
+      var url = window.CTU_BASE_URL + '?page=' + encodeURIComponent(page);
+      if (params) {
+        Object.keys(params).forEach(function (key) {
+          url += '&' + encodeURIComponent(key) + '=' + encodeURIComponent(params[key]);
+        });
+      }
+      window.top.location.href = url;
+    }
+
+    // ---------------------------------------------------------
+    // Small shared HTML-escaping helper for anything built from
+    // directory data (defense in depth alongside server-side
+    // escaping in escapeHtml_ from Utils.gs).
+    // ---------------------------------------------------------
+    function esc(value) {
+      if (value === null || value === undefined) return '';
+      var div = document.createElement('div');
+      div.textContent = String(value);
+      return div.innerHTML;
+    }
+
+    return {
+      state: state,
+      loadDirectoryData: loadDirectoryData,
+      search: search,
+      countResults: countResults,
+      computeStatus: computeStatus,
+      goTo: goTo,
+      esc: esc
+    };
+  })();
+</script>

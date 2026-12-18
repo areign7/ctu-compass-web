@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+
+<body>
+
+  <script>
+    window.CTU_BASE_URL = '<?= baseUrl ?>';
+    window.CTU_PAGE = '<?= page ?>';
+  </script>
+
+  <?!= include('Nav'); ?>
+
+  <!-- =========================================================
+       PAGE HEADER
+       ========================================================= -->
+  <header class="page-header">
+    <div class="bearing on-paper">
+      Campus Directory
+    </div>
+
+    <h1>Campus Offices</h1>
+
+    <p>
+      Find the office you need, see when it is open,
+      and know exactly what it handles.
+    </p>
+  </header>
+
+
+  <!-- =========================================================
+       MAIN CONTENT
+       ========================================================= -->
+  <main class="container">
+
+    <!-- SEARCH -->
+    <div class="toolbar">
+
+      <div class="search-pill office-search">
+        <span class="icon" aria-hidden="true">⌕</span>
+
+        <input
+          id="officeSearch"
+          type="search"
+          placeholder="Search offices..."
+          autocomplete="off"
+          aria-label="Search campus offices"
+        >
+
+      </div>
+
+    </div>
+
+
+    <!-- RESULT COUNT -->
+    <p
+      class="results-count"
+      id="resultsCount"
+      aria-live="polite"
+    ></p>
+
+
+    <!-- OFFICE LIST -->
+    <section
+      class="section offices-section"
+      aria-label="Campus offices"
+    >
+
+      <div
+        class="card-grid office-grid"
+        id="officesGrid"
+      >
+
+        <div class="state-message">
+          <span class="spinner"></span>
+          Loading offices...
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <?!= include('Footer'); ?>
+
+  <?!= include('JavaScript'); ?>
+
+
+  <!-- =========================================================
+       PAGE SCRIPT
+       ========================================================= -->
+  <script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+      var searchInput = document.getElementById('officeSearch');
+
+      /*
+       * Search while typing
+       */
+      searchInput.addEventListener('input', function () {
+        renderOffices();
+      });
+
+
+      /*
+       * Load directory data
+       */
+      CTU.loadDirectoryData(
+        renderOffices,
+        onDataError
+      );
+
+    });
+
+
+    /*
+     * Refresh office status every minute.
+     */
+    setInterval(function () {
+
+      if (CTU.state.loaded) {
+        renderOffices();
+      }
+
+    }, 60000);
+
+
+    /*
+     * =========================================================
+     * ERROR STATE
+     * =========================================================
+     */
+    function onDataError() {
+
+      var grid = document.getElementById('officesGrid');
+
+      grid.innerHTML =
+        '<div class="state-message error">' +
+          'Unable to load office information. ' +
+          'Please try again.' +
+        '</div>';
+
+      document.getElementById('resultsCount').textContent = '';
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER OFFICES
+     * =========================================================
+     */
+    function renderOffices() {
+
+      var searchInput =
+        document.getElementById('officeSearch');
+
+      var grid =
+        document.getElementById('officesGrid');
+
+      var resultsCount =
+        document.getElementById('resultsCount');
+
+
+      /*
+       * Get search query
+       */
+      var query = String(
+        searchInput.value || ''
+      )
+        .trim()
+        .toLowerCase();
+
+
+      /*
+       * Filter offices
+       */
+      var offices = CTU.state.offices.filter(function (office) {
+
+        if (!query) {
+          return true;
+        }
+
+        var name = String(
+          office.name || ''
+        ).toLowerCase();
+
+        var building = String(
+          office.building || ''
+        ).toLowerCase();
+
+        var description = String(
+          office.description || ''
+        ).toLowerCase();
+
+        return (
+          name.indexOf(query) !== -1 ||
+          building.indexOf(query) !== -1 ||
+          description.indexOf(query) !== -1
+        );
+
+      });
+
+
+      /*
+       * Result count
+       */
+      resultsCount.textContent =
+        offices.length +
+        (
+          offices.length === 1
+            ? ' office found'
+            : ' offices found'
+        );
+
+
+      /*
+       * Empty state
+       */
+      if (!offices.length) {
+
+        grid.innerHTML =
+          '<div class="state-message">' +
+            '<strong>No offices found.</strong>' +
+            '<br>' +
+            '<span>' +
+              'Try searching for another office, building, or service.' +
+            '</span>' +
+          '</div>';
+
+        return;
+      }
+
+
+      /*
+       * Render office cards
+       */
+      grid.innerHTML = offices.map(function (office) {
+
+        var status =
+          CTU.computeStatus(office);
+
+
+        var building =
+          office.building ||
+          'Building TBA';
+
+
+        var floor =
+          office.floor
+            ? ' • ' + office.floor
+            : '';
+
+
+        var days =
+          office.daysOpen ||
+          'Days TBA';
+
+
+        var hours =
+          (
+            office.openingTime &&
+            office.closingTime
+          )
+            ? office.openingTime +
+              ' – ' +
+              office.closingTime
+            : 'Hours TBA';
+
+
+        var description =
+          office.description ||
+          'No description available.';
+
+
+        return (
+
+          '<article class="card office-card">' +
+
+            /*
+             * STATUS
+             */
+            '<span class="badge ' +
+              CTU.esc(status.cls) +
+            '">' +
+              CTU.esc(status.label) +
+            '</span>' +
+
+
+            /*
+             * OFFICE NAME
+             */
+            '<h3>' +
+              CTU.esc(office.name) +
+            '</h3>' +
+
+
+            /*
+             * OFFICE META
+             */
+            '<div class="meta">' +
+
+              '<span>' +
+                CTU.esc(building) +
+                CTU.esc(floor) +
+              '</span>' +
+
+              '<span>' +
+                CTU.esc(days) +
+              '</span>' +
+
+              '<span>' +
+                CTU.esc(hours) +
+              '</span>' +
+
+            '</div>' +
+
+
+            /*
+             * DESCRIPTION
+             */
+            '<p class="office-description">' +
+              CTU.esc(description) +
+            '</p>' +
+
+
+            /*
+             * ACTION
+             */
+            '<a ' +
+              'class="learn-more" ' +
+              'href="#" ' +
+              'data-office-id="' +
+                CTU.esc(office.id) +
+              '">' +
+
+              'View Office →' +
+
+            '</a>' +
+
+          '</article>'
+
+        );
+
+      }).join('');
+
+
+      /*
+       * Add click events after cards are rendered.
+       */
+      var links =
+        grid.querySelectorAll(
+          '.office-card .learn-more'
+        );
+
+
+      links.forEach(function (link) {
+
+        link.addEventListener(
+          'click',
+          function (event) {
+
+            event.preventDefault();
+
+            var officeId =
+              this.getAttribute(
+                'data-office-id'
+              );
+
+            if (!officeId) {
+              return;
+            }
+
+            CTU.goTo(
+              'office-details',
+              {
+                id: officeId
+              }
+            );
+
+          }
+        );
+
+      });
+
+
+      /*
+       * Make the entire card clickable.
+       */
+      var cards =
+        grid.querySelectorAll(
+          '.office-card'
+        );
+
+
+      cards.forEach(function (card) {
+
+        card.addEventListener(
+          'click',
+          function (event) {
+
+            /*
+             * Don't trigger twice if
+             * the actual link was clicked.
+             */
+            if (
+              event.target.closest &&
+              event.target.closest('.learn-more')
+            ) {
+              return;
+            }
+
+            var link =
+              this.querySelector(
+                '.learn-more'
+              );
+
+            if (link) {
+              link.click();
+            }
+
+          }
+        );
+
+      });
+
+    }
+
+  </script>
+
+</body>
+</html>
